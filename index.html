@@ -336,7 +336,7 @@
           <strong>Android WebView Report &amp; Backup Tip</strong>
           <ul>
             <li><b>Report Preview / Copy / Share:</b> Tap <b>Preview Report</b> to view the full report on screen, then tap <b>Copy Report</b> or <b>Share Report</b> (no missing download folder issues).</li>
-            <li><b>JSON Backup / Restore:</b> Tap <b>Export Backup (.json)</b> to share backup data, or use <b>Import Backup (.json)</b> / <b>Paste JSON Backup</b> to restore on another phone.</li>
+            <li><b>JSON Backup / Restore:</b> Tap <b>Export Backup (.json)</b> to share/copy backup data, or use <b>Paste JSON Backup</b> to restore safely without leaving the app.</li>
             <li><b>CSV Export:</b> Tap <b>Download Workers / Machinery / Materials CSV</b> to share or copy spreadsheet rows.</li>
           </ul>
         </div>
@@ -632,22 +632,10 @@
       openCompanySetup(false);
     }
 
-    // --- WEBVIEW-SAFE SHARE / DATA-URI / CLIPBOARD HELPER ---
+    // --- WEBVIEW-SAFE SHARE / CLIPBOARD HELPER (NO DATA-URI DOWNLOAD PROMPT) ---
     async function deliverContent(filename, content, mimeType, labelForUser, textOnly = false) {
       if (navigator.share) {
         try {
-          if (!textOnly && typeof File !== 'undefined') {
-            const fileObj = new File([content], filename, { type: mimeType });
-            const sharePayload = {
-              title: filename,
-              text: `${APP_NAME} ${labelForUser}: ${filename}`,
-              files: [fileObj]
-            };
-            if (!navigator.canShare || navigator.canShare({ files: [fileObj] })) {
-              await navigator.share(sharePayload);
-              return 'shared file';
-            }
-          }
           await navigator.share({
             title: filename,
             text: content
@@ -658,26 +646,10 @@
         }
       }
 
-      if (!textOnly) {
-        try {
-          const dataUri = 'data:' + mimeType + ',' + encodeURIComponent(content);
-          const link = document.createElement('a');
-          link.href = dataUri;
-          link.download = filename;
-          link.target = '_blank';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          return 'downloaded';
-        } catch (err) {
-          // Continue to clipboard fallback
-        }
-      }
-
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(content);
-          alert(`${labelForUser} copied to clipboard.`);
+          alert(`${labelForUser} copied to clipboard. Paste it into Notes, Drive, or Sheets.`);
           return 'copied';
         } catch (err) {
           // Continue to prompt fallback
@@ -1511,7 +1483,6 @@
           : ['No worker records'])
       ];
 
-      // Site-wise totals inside report text
       const siteTotals = new Map();
       workers.forEach(w => {
         const s = (w.site || 'Unspecified Site').trim();
@@ -1602,7 +1573,7 @@
       }
     }
 
-    // --- CSV EXPORT (WEBVIEW-SAFE SHARE + DATA URI + CLIPBOARD FALLBACK) ---
+    // --- CSV EXPORT (WEBVIEW-SAFE SHARE + CLIPBOARD FALLBACK) ---
     async function downloadCSV(filename, rows) {
       if (!rows.length) return alert('No data in the selected period to export.');
       const csvContent = rows
