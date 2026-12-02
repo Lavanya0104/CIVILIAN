@@ -337,7 +337,7 @@
           <ul>
             <li><b>Report Preview / Copy / Share:</b> Tap <b>Preview Report</b> to view the full report on screen, then tap <b>Copy Report</b> or <b>Share Report</b> (no missing download folder issues).</li>
             <li><b>JSON Backup / Restore:</b> Tap <b>Export Backup (.json)</b> to share/copy backup data, or use <b>Paste JSON Backup</b> to restore safely without leaving the app.</li>
-            <li><b>CSV Export:</b> Tap <b>Download Workers / Machinery / Materials CSV</b> to share or copy spreadsheet rows.</li>
+            <li><b>Spreadsheet Export:</b> Tap <b>Download Workers / Machinery / Materials CSV</b> to copy/share tab-separated rows that paste straight into Excel or Google Sheets columns.</li>
           </ul>
         </div>
 
@@ -649,7 +649,7 @@
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try {
           await navigator.clipboard.writeText(content);
-          alert(`${labelForUser} copied to clipboard. Paste it into Notes, Drive, or Sheets.`);
+          alert(`${labelForUser} copied to clipboard. Paste into cell A1 in Excel or Google Sheets.`);
           return 'copied';
         } catch (err) {
           // Continue to prompt fallback
@@ -1573,17 +1573,17 @@
       }
     }
 
-    // --- CSV EXPORT (WEBVIEW-SAFE SHARE + CLIPBOARD FALLBACK) ---
+    // --- TAB-SEPARATED SPREADSHEET EXPORT (PASTES DIRECTLY INTO EXCEL / SHEETS COLUMNS) ---
     async function downloadCSV(filename, rows) {
       if (!rows.length) return alert('No data in the selected period to export.');
-      const csvContent = rows
-        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+      const tsvContent = rows
+        .map(row => row.map(cell => String(cell ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t'))
         .join('\n');
 
-      const result = await deliverContent(filename, csvContent, 'text/csv;charset=utf-8', 'CSV Export', false);
+      const result = await deliverContent(filename, tsvContent, 'text/tab-separated-values;charset=utf-8', 'Spreadsheet Data', true);
       const statusEl = document.getElementById('jsonBackupStatus');
       if (result !== 'aborted' && statusEl) {
-        statusEl.textContent = `CSV (${filename}) -> ${result}`;
+        statusEl.textContent = `Spreadsheet (${filename}) -> ${result}`;
       }
     }
 
