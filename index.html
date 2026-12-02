@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#007bff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>CIVILIAN - Site Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 0 auto; padding: 15px; background: #f4f4f9; }
+    .box { background: white; padding: 18px; margin-bottom: 18px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    input, select, textarea, button { padding: 12px; margin: 6px 0; width: 100%; box-sizing: border-box; font-size: 16px; border-radius: 6px; border: 1px solid #ccc; font-family: Arial, sans-serif; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+    button:hover { background: #0056b3; }
+    .btn-secondary { background: #6c757d; }
+    .btn-secondary:hover { background: #5a6268; }
+    .btn-success { background: #28a745; }
+    .btn-success:hover { background: #218838; }
+    .btn-export { background: #17a2b8; width: auto; padding: 8px 14px; font-size: 14px; }
+    .btn-export:hover { background: #138496; }
+    .btn-print { background: #343a40; color: #fff; width: auto; padding: 8px 14px; font-size: 14px; }
+    .btn-print:hover { background: #23272b; }
+    .btn-danger { background: #dc3545; width: auto; padding: 6px 10px; font-size: 13px; margin: 2px; }
+    .btn-edit { background: #ffc107; color: #111; width: auto; padding: 6px 10px; font-size: 13px; margin: 2px; }
+    .default-cred-hint { background: #f8f9fa; border: 1px dashed #adb5bd; border-radius: 6px; padding: 8px 10px; margin: 6px 0 8px; font-size: 13px; color: #333; text-align: center; }
+    .default-cred-hint small { display: block; color: #6c757d; margin-top: 2px; font-size: 12px; }
+    .backup-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; }
+    .backup-bar button { width: auto; padding: 9px 14px; font-size: 14px; margin: 0; }
+    .quick-pick-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 6px; }
+    .quick-pick-row select { margin: 0; font-size: 14px; padding: 10px; flex: 1; }
+    .btn-mini-remove { width: auto; margin: 0; padding: 10px 12px; font-size: 13px; background: #dc3545; flex-shrink: 0; }
+    .btn-mini-remove:hover { background: #b02a37; }
+    .multi-worker-box { background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px; padding: 10px 12px; margin: 6px 0 10px; }
+    .multi-worker-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; font-weight: bold; color: #222; }
+    .multi-worker-actions { display: flex; gap: 6px; }
+    .btn-chip-action { width: auto; margin: 0; padding: 5px 10px; font-size: 12px; background: #495057; }
+    .btn-chip-action:hover { background: #343a40; }
+    .multi-worker-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .worker-chip { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 11px; border-radius: 20px; border: 1px solid #adb5bd; background: #fff; color: #212529; font-size: 13px; font-weight: normal; cursor: pointer; user-select: none; }
+    .worker-chip input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
+    .worker-chip.selected { background: #e7f1ff; border-color: #007bff; color: #004085; font-weight: bold; }
+    .paste-box, .report-preview-box { background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px; padding: 12px; margin: 12px 0 14px; }
+    .paste-box textarea, .report-preview-box textarea { min-height: 150px; font-size: 13px; font-family: monospace; background: #fff; }
+    .paste-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .paste-actions button { width: auto; padding: 9px 14px; font-size: 14px; margin: 0; }
+    .tabs { display: flex; gap: 5px; }
+    .tabs button { flex: 1; background: #6c757d; font-size: 14px; padding: 10px 5px; }
+    .tabs button.active { background: #28a745; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .report-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .report-top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .worker-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 6px; }
+    .worker-filters input, .worker-filters select, .worker-filters button { margin: 0; font-size: 14px; padding: 10px; }
+    @media (max-width: 720px) { .worker-filters { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .worker-filters { grid-template-columns: 1fr; } }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 10px 0; }
+    .stat-card { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #007bff; border-radius: 8px; padding: 12px; font-size: 13px; }
+    .stat-card strong { display: block; font-size: 15px; color: #111; margin-bottom: 4px; }
+    .stat-card .meta { color: #555; margin-top: 4px; line-height: 1.4; }
+    .individual-card { background: #fffdf5; border: 1px solid #ffe69c; border-left: 4px solid #ffc107; border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 14px; }
+    .individual-card strong { font-size: 15px; color: #111; }
+    .tip-box { background: #eef6ff; border-left: 4px solid #007bff; padding: 12px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; color: #223; line-height: 1.45; }
+    .tip-box strong { display: block; margin-bottom: 4px; color: #0056b3; }
+    .tip-box ul { margin: 4px 0 0; padding-left: 18px; }
+    .tip-box li { margin-bottom: 3px; }
+    .print-meta { display: none; color: #555; font-size: 13px; margin: 4px 0 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #007bff; color: white; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+    .hidden { display: none; }
+    .error { color: #dc3545; font-size: 14px; }
+    .success { color: #28a745; font-size: 14px; }
+    .brand-block { text-align: center; padding: 8px 8px 14px; }
+    .brand-logo-img { width: 104px; height: 104px; object-fit: cover; border-radius: 18px; border: 1px solid #ddd; background: #111; display: inline-block; }
+    .app-kicker { margin: 8px 0 0; color: #007bff; font-size: 12px; letter-spacing: 2px; font-weight: 800; }
+    .brand-name { margin: 4px 0 4px; color: #171717; font-size: 24px; letter-spacing: 1.5px; font-weight: 800; }
+    .brand-tagline { margin: 0; color: #6c757d; font-size: 11px; letter-spacing: 2.5px; font-weight: bold; }
+    .app-brand { display: flex; align-items: center; gap: 12px; }
+    .app-brand .brand-logo-img { width: 58px; height: 58px; border-radius: 12px; flex-shrink: 0; }
+    .app-brand .app-kicker { margin: 0 0 2px; font-size: 10px; letter-spacing: 1.5px; }
+    .app-brand h2 { margin: 0; font-size: 20px; }
+    .app-brand small { color: #6c757d; letter-spacing: 1.2px; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .dashboard-card { min-height: 130px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding: 20px; border-radius: 12px; background: white; color: #222; border: 1px solid #e2e6ea; box-shadow: 0 2px 7px rgba(0,0,0,0.08); }
+    .dashboard-card strong { font-size: 18px; margin-bottom: 8px; }
+    .dashboard-card span { color: #666; font-size: 13px; font-weight: normal; }
+    .section-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .section-top button { width: auto; padding: 9px 14px; }
+    @media (max-width: 520px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+    @media print {
+      body { background: white; padding: 0; max-width: 100%; }
+      .box { box-shadow: none; border: none; padding: 0; }
+      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .tip-box, .backup-bar, .paste-box, .report-preview-box, .no-print { display: none !important; }
+      .print-meta { display: block; }
+      th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. COMPANY SETUP & ADMIN LOGIN -->
+  <div id="authScreen" class="box" style="max-width: 440px; margin: 32px auto;">
+    <div class="brand-block">
+      <img id="loginLogoImg" class="brand-logo-img" alt="CIVILIAN Logo">
+      <p class="app-kicker">CIVILIAN</p>
+      <h1 id="loginCompanyName" class="brand-name">SITE MANAGER</h1>
+      <p id="loginCompanyTagline" class="brand-tagline">CONTRACTOR &amp; SITE TRACKER</p>
+    </div>
+
+    <!-- FIRST-TIME / UPDATE COMPANY PROFILE -->
+    <div id="companySetupForm" class="hidden">
+      <h2 style="text-align: center; margin-top: 0;">Company Setup</h2>
+      <p style="text-align: center; color: #666; font-size: 14px;">Enter your construction / company name and tagline for reports and headers.</p>
+      <input type="text" id="setupCompanyName" placeholder="Construction / Company Name (e.g., Apex Builders)">
+      <input type="text" id="setupCompanyTagline" placeholder="Tagline / Subtitle (optional, e.g., Civil Contractors)">
+      <button type="button" onclick="saveCompanyProfile()">Save Company Details</button>
+      <button type="button" id="cancelCompanySetupBtn" class="btn-secondary hidden" onclick="cancelCompanyProfileEdit()">Cancel</button>
+      <p id="companySetupMsg" class="error"></p>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <h2 style="text-align: center; margin-top: 0;">Admin Login</h2>
+      <div id="defaultLoginHint" class="default-cred-hint">
+        Default Login: <b>admin</b> / <b>admin123</b>
+        <small>Change password after first login</small>
+      </div>
+      <input type="text" id="loginUser" placeholder="Admin Username">
+      <input type="password" id="loginPass" placeholder="Admin Password">
+      <button type="button" onclick="handleLogin()">Login</button>
+      <button type="button" class="btn-secondary" onclick="openCompanySetup(true)">Set / Edit Company Name</button>
+      <button type="button" class="btn-secondary" onclick="toggleSetup(true)">Set / Change Admin Password</button>
+      <p id="loginMsg" class="error"></p>
+    </div>
+
+    <!-- ADMIN CREDENTIALS FORM -->
+    <div id="setupForm" class="hidden">
+      <h3>Set Admin Credentials</h3>
+      <div id="defaultSetupHint" class="default-cred-hint">
+        Default Current Password: <b>admin123</b>
+      </div>
+      <input type="password" id="currentPassVerify" placeholder="Current Password">
+      <input type="text" id="newAdminUser" placeholder="New Admin Username">
+      <input type="password" id="newAdminPass" placeholder="New Admin Password">
+      <button type="button" onclick="saveNewAdmin()">Save Admin Details</button>
+      <button type="button" class="btn-secondary" onclick="toggleSetup(false)">Back to Login</button>
+      <p id="setupMsg" class="error"></p>
+    </div>
+  </div>
+
+  <!-- 2. MAIN APP SCREEN -->
+  <div id="appScreen" class="hidden">
+    <div class="header-bar">
+      <div class="app-brand">
+        <img id="dashLogoImg" class="brand-logo-img" alt="CIVILIAN Logo">
+        <div>
+          <p class="app-kicker">CIVILIAN</p>
+          <h2 id="dashCompanyName">SITE MANAGER</h2>
+          <small id="dashCompanyTagline">CONTRACTOR &amp; SITE TRACKER</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="adminBadge" style="margin-right: 4px; font-weight: bold; font-size: 14px;"></span>
+        <button type="button" class="btn-secondary" style="width: auto; padding: 8px 12px; font-size: 13px;" onclick="editCompanyFromApp()">Company Setup</button>
+        <button type="button" class="btn-danger" style="padding: 8px 12px; font-size: 13px;" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD: FOUR INDIVIDUAL SECTIONS -->
+    <div id="dashboardScreen" class="box">
+      <h3 id="dashboardTitle">CIVILIAN – Site Manager Dashboard</h3>
+      <p style="color:#666;">Choose a section to enter or view its details.</p>
+      <div class="dashboard-grid">
+        <button type="button" class="dashboard-card" onclick="showSection('workers')"><strong>1. Daily Worker Entry</strong><span>Add and manage daily worker attendance, works, site and wages</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('machinery')"><strong>2. Daily Machinery Entry</strong><span>Record site, vehicle address, type, hour/trip basis &amp; spare amount</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('materials')"><strong>3. Materials Entry</strong><span>Record material quantity, supplier and site placement</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View day, week and month summaries, export CSV &amp; JSON backup</span></button>
+      </div>
+    </div>
+
+    <!-- 1. DAILY WORKER ENTRY -->
+    <div id="workersSection" class="section-page hidden">
+      <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>1. Daily Worker Entry</h3></div>
+      <div class="box">
+        <h3 id="workerFormTitle">1. Daily Worker Entry</h3>
+        <input type="date" id="wDate">
+
+        <div class="quick-pick-row">
+          <select id="savedWorkerPicker" onchange="applySavedWorker()">
+            <option value="">Saved Workers (Auto-Saved)</option>
+          </select>
+          <button type="button" class="btn-mini-remove" onclick="removeSavedWorker()">Remove</button>
+        </div>
+
+        <!-- MULTI-SELECT SAVED WORKERS FOR BATCH INDIVIDUAL ENTRIES -->
+        <div id="multiWorkerSelectBox" class="multi-worker-box">
+          <div class="multi-worker-head">
+            <span id="multiWorkerCountLabel">Select 2 or more workers for same site &amp; work (0 selected)</span>
+            <div class="multi-worker-actions">
+              <button type="button" class="btn-chip-action" onclick="selectAllSavedWorkers()">Select All</button>
+              <button type="button" class="btn-chip-action" onclick="clearSelectedWorkerChips()">Clear</button>
+            </div>
+          </div>
+          <div id="multiWorkerChips" class="multi-worker-chips">
+            <span style="color:#6c757d; font-size:13px;">Saved workers will appear here after your first entry.</span>
+          </div>
+        </div>
+
+        <input type="text" id="wName" placeholder="Worker Name (or extra/new names, e.g., Ravi or Ravi, Kumar)">
+
+        <div class="quick-pick-row">
+          <select id="savedSitePicker" onchange="applySavedSite()">
+            <option value="">Saved Sites (Auto-Saved)</option>
+          </select>
+          <button type="button" class="btn-mini-remove" onclick="removeSavedSite()">Remove</button>
+        </div>
+        <input type="text" id="wSite" placeholder="Site Worked At (e.g., Site A - Block 1)">
+
+        <select id="wRole" onchange="toggleCustomRole()">
+          <option value="Supervisor">Supervisor</option>
+          <option value="Mason">Mason</option>
+          <option value="Helper (Male)">Helper (Male)</option>
+          <option value="Helper(female)">Helper(female)</option>
+          <option value="Plumber">Plumber</option>
+          <option value="Electrician">Electrician</option>
+          <option value="Painter">Painter</option>
+          <option value="Carpenter">Carpenter</option>
+          <option value="Others">Others</option>
+        </select>
+        <input type="text" id="wCustomRole" class="hidden" placeholder="Specify Other Worker Type (e.g., Welder, Bar Bender)">
+        <select id="wStatus">
+          <option value="Present">Present (Full Day)</option>
+          <option value="Half-Day">Half-Day</option>
+          <option value="LS">LS</option>
+          <option value="Absent">Absent</option>
+        </select>
+        <input type="text" id="wWorks" placeholder="Works (e.g., Block work, Plastering, Wiring)">
+        <input type="number" id="wWage" placeholder="Daily Wage (₹)">
+        <button type="button" id="workerSaveBtn" onclick="saveWorkerLog()">Save Worker Data</button>
+        <button type="button" id="workerCancelBtn" class="btn-secondary hidden" onclick="cancelEditWorker()">Cancel Edit</button>
+      </div>
+    </div>
+
+    <!-- 2. DAILY MACHINERY ENTRY -->
+    <div id="machinerySection" class="section-page hidden">
+      <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>2. Daily Machinery Entry</h3></div>
+      <div class="box">
+        <h3 id="machineFormTitle">2. Daily Machinery Entry</h3>
+        <input type="date" id="mDate">
+        <input type="text" id="mSite" placeholder="Site Name (e.g., Site A - Block 1)">
+        <input type="text" id="mAddress" placeholder="Vehicle Address (e.g., Owner / Yard / Garage Address)">
+        <input type="text" id="mType" placeholder="Type of Vehicle or Machine (e.g., JCB, Tipper, Mixer)">
+        <input type="text" id="mHourBasis" placeholder="Hour Basis (e.g., 6 hrs / ₹900/hr)">
+        <input type="text" id="mTripBasis" placeholder="Trip Basis (e.g., 4 trips / ₹1200/trip)">
+        <input type="number" id="mSpareAmount" placeholder="Spare Amount (₹)">
+        <button type="button" id="machineSaveBtn" onclick="saveMachineLog()">Save Machinery Data</button>
+        <button type="button" id="machineCancelBtn" class="btn-secondary hidden" onclick="cancelEditMachine()">Cancel Edit</button>
+      </div>
+    </div>
+
+    <!-- 3. MATERIALS ENTRY & EDIT -->
+    <div id="materialsSection" class="section-page hidden">
+      <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>3. Materials Entry</h3></div>
+      <div class="box">
+        <h3 id="matFormTitle">3. Materials Entry (Source & Site Placement)</h3>
+        <input type="date" id="matDate">
+        <select id="matCategory" onchange="toggleCustomMaterial()">
+          <option value="Electrical Things">Electrical Things</option>
+          <option value="Bricks">Bricks</option>
+          <option value="Paints">Paints</option>
+          <option value="Cement">Cement</option>
+          <option value="M-Sand">M-Sand</option>
+          <option value="P-Sand">P-Sand</option>
+          <option value="Steel">Steel</option>
+          <option value="Tiles">Tiles</option>
+          <option value="Gypsum">Gypsum</option>
+          <option value="Wood">Wood</option>
+          <option value="Others">Others</option>
+        </select>
+        <input type="text" id="matCustomName" class="hidden" placeholder="Specify Other Material Name (Editable)">
+        <input type="number" id="matQty" placeholder="Quantity">
+        <input type="text" id="matUnit" placeholder="Unit (e.g., Bags, Pcs, Liters, Loads)">
+        <input type="text" id="matSource" placeholder="Where It Comes From (Supplier / Vendor / Godown)">
+        <input type="text" id="matSite" placeholder="Site Where It Is Placed (e.g., Block A - 2nd Floor)">
+        <button type="button" id="matSaveBtn" onclick="saveMaterialLog()">Save Material Data</button>
+        <button type="button" id="matCancelBtn" class="btn-secondary hidden" onclick="cancelEditMaterial()">Cancel Edit</button>
+      </div>
+    </div>
+
+    <!-- 4. REPORTS (DAY / WEEK / MONTH) -->
+    <div id="reportsSection" class="section-page hidden">
+      <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>4. Reports</h3></div>
+      <div class="box">
+        <div class="report-top-bar">
+          <h3 style="margin: 0;">4. Reports (Day / Week / Month)</h3>
+          <div class="report-top-actions">
+            <button type="button" class="btn-print" onclick="openReportPreview()">Preview Report</button>
+            <button type="button" class="btn-export" onclick="copyReportPreviewText()">Copy Report</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareReportText()">Share Report</button>
+          </div>
+        </div>
+
+        <div id="reportPreviewBox" class="report-preview-box hidden">
+          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #222;">Formatted Report Preview (WebView Safe — Copy or Share Directly)</div>
+          <textarea id="reportPreviewTextarea" readonly></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn-export" onclick="copyReportPreviewText()">Copy Report Text</button>
+            <button type="button" class="btn-success" onclick="shareReportText()">Share Report</button>
+            <button type="button" class="btn-secondary" onclick="toggleReportPreview(false)">Close Preview</button>
+          </div>
+        </div>
+
+        <div class="backup-bar">
+          <button type="button" class="btn-export" onclick="exportJSONBackup()">Export Backup (.json)</button>
+          <button type="button" class="btn-success" onclick="triggerJSONImport()">Import Backup (.json)</button>
+          <button type="button" class="btn-secondary" onclick="togglePasteBackupBox()">Paste JSON Backup</button>
+          <input type="file" id="jsonBackupFileInput" accept="*/*" class="hidden" onchange="importJSONBackup(event)">
+          <span id="jsonBackupStatus" style="font-size: 13px; color: #28a745; font-weight: bold;"></span>
+        </div>
+
+        <div id="pasteBackupBox" class="paste-box hidden">
+          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #333;">Paste Backup JSON Text (WebView Fallback)</div>
+          <textarea id="pasteBackupTextarea" placeholder='Paste CIVILIAN JSON backup text here...'></textarea>
+          <div class="paste-actions">
+            <button type="button" class="btn-success" onclick="importJSONFromTextarea()">Restore Pasted JSON</button>
+            <button type="button" class="btn-secondary" onclick="togglePasteBackupBox(false)">Close</button>
+          </div>
+        </div>
+
+        <div id="reportMobileTip" class="tip-box">
+          <strong>Android WebView Report &amp; Backup Tip</strong>
+          <ul>
+            <li><b>Report Preview / Copy / Share:</b> Tap <b>Preview Report</b> to view the full report on screen, then tap <b>Copy Report</b> or <b>Share Report</b> (no missing download folder issues).</li>
+            <li><b>JSON Backup / Restore:</b> Tap <b>Export Backup (.json)</b> to share backup data, or use <b>Import Backup (.json)</b> / <b>Paste JSON Backup</b> to restore on another phone.</li>
+            <li><b>CSV Export:</b> Tap <b>Download Workers / Machinery / Materials CSV</b> to share or copy spreadsheet rows.</li>
+          </ul>
+        </div>
+
+        <p id="printReportMeta" class="print-meta"></p>
+        <div class="tabs">
+          <button type="button" id="tab-day" class="active" onclick="filterData('day')">Today</button>
+          <button type="button" id="tab-week" onclick="filterData('week')">Week (7d)</button>
+          <button type="button" id="tab-month" onclick="filterData('month')">Month (30d)</button>
+        </div>
+
+        <!-- WORKER SUMMARY -->
+        <div class="section-head">
+          <h4 style="margin: 0;">Worker Summary (Site-Wise &amp; Individual Worker)</h4>
+          <button type="button" class="btn-export" onclick="exportWorkersCSV()">Download Workers CSV</button>
+        </div>
+        <div class="worker-filters">
+          <select id="workerSiteFilter" onchange="filterData(currentRange)">
+            <option value="">All Sites</option>
+          </select>
+          <select id="workerNameSelect" onchange="syncWorkerNameFromSelect()">
+            <option value="">All Workers (Dropdown)</option>
+          </select>
+          <input type="text" id="workerNameFilter" placeholder="Type Worker Name (e.g., Ravi)" oninput="filterData(currentRange)">
+          <button type="button" class="btn-secondary" onclick="clearWorkerFilters()">Clear Worker Filters</button>
+        </div>
+
+        <!-- SITE-WISE BREAKDOWN CARDS -->
+        <div id="siteBreakdownSection">
+          <div style="font-size: 13px; font-weight: bold; color: #333; margin-top: 8px;">Site-Wise Summary (Selected Period)</div>
+          <div id="siteBreakdownCards" class="breakdown-grid"></div>
+        </div>
+
+        <!-- INDIVIDUAL WORKER MONTHLY / PERIOD SUMMARY CARD -->
+        <div id="individualWorkerCard" class="individual-card hidden"></div>
+
+        <p id="totalWages"><strong>Total Wages: ₹0</strong></p>
+        <div class="table-wrap">
+          <table id="workerTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Site</th>
+                <th>Worker Type</th>
+                <th>Status</th>
+                <th>Works</th>
+                <th>Pay</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- MACHINERY SUMMARY -->
+        <div class="section-head">
+          <h4 style="margin: 0;">Machinery Summary</h4>
+          <button type="button" class="btn-export" onclick="exportMachinesCSV()">Download Machinery CSV</button>
+        </div>
+        <p id="totalMachine"><strong>Entries: 0 | Total Spare Amount: ₹0</strong></p>
+        <div class="table-wrap">
+          <table id="machineTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Site Name</th>
+                <th>Vehicle Address</th>
+                <th>Type of Vehicle / Machine</th>
+                <th>Hour Basis</th>
+                <th>Trip Basis</th>
+                <th>Spare Amount</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- MATERIALS SUMMARY -->
+        <div class="section-head">
+          <h4 style="margin: 0;">Materials Summary</h4>
+          <button type="button" class="btn-export" onclick="exportMaterialsCSV()">Download Materials CSV</button>
+        </div>
+        <p id="totalMaterials"><strong>Total Material Entries: 0</strong></p>
+        <div class="table-wrap">
+          <table id="materialTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Material</th>
+                <th>Qty</th>
+                <th>Came From</th>
+                <th>Placed At Site</th>
+                <th class="no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_NAME = 'CIVILIAN';
+    const LOGO_SRC = './IMG-20261120-WA0013.jpg';
+
+    const STANDARD_ROLES = [
+      'Supervisor', 'Mason', 'Helper (Male)', 'Helper(female)',
+      'Plumber', 'Electrician', 'Painter', 'Carpenter'
+    ];
+
+    const STANDARD_MATERIALS = [
+      'Electrical Things', 'Bricks', 'Paints', 'Cement',
+      'M-Sand', 'P-Sand', 'Steel', 'Tiles', 'Gypsum', 'Wood'
+    ];
+
+    function initAppLogo() {
+      ['loginLogoImg', 'dashLogoImg'].forEach(imgId => {
+        const imgEl = document.getElementById(imgId);
+        if (!imgEl || !LOGO_SRC) return;
+        imgEl.src = LOGO_SRC;
+      });
+    }
+
+    let companyProfile = JSON.parse(localStorage.getItem('siteCompanyProfile')) || null;
+
+    function applyCompanyBranding() {
+      const name = (companyProfile && companyProfile.name) ? companyProfile.name : 'SITE MANAGER';
+      const tagline = (companyProfile && companyProfile.tagline) ? companyProfile.tagline : 'CONTRACTOR & SITE TRACKER';
+
+      document.title = APP_NAME + ' - ' + name;
+      document.getElementById('loginCompanyName').textContent = name.toUpperCase();
+      document.getElementById('loginCompanyTagline').textContent = tagline.toUpperCase();
+
+      document.getElementById('dashCompanyName').textContent = name.toUpperCase();
+      document.getElementById('dashCompanyTagline').textContent = tagline.toUpperCase();
+      document.getElementById('dashboardTitle').textContent = APP_NAME + ' – ' + name + ' Dashboard';
+    }
+
+    function openCompanySetup(allowCancel) {
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('setupForm').classList.add('hidden');
+      document.getElementById('companySetupForm').classList.remove('hidden');
+      document.getElementById('setupCompanyName').value = companyProfile ? companyProfile.name : '';
+      document.getElementById('setupCompanyTagline').value = companyProfile ? (companyProfile.tagline || '') : '';
+      document.getElementById('cancelCompanySetupBtn').classList.toggle('hidden', !allowCancel);
+      document.getElementById('companySetupMsg').textContent = '';
+    }
+
+    function cancelCompanyProfileEdit() {
+      document.getElementById('companySetupForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('companySetupMsg').textContent = '';
+    }
+
+    function saveCompanyProfile() {
+      const name = document.getElementById('setupCompanyName').value.trim();
+      const tagline = document.getElementById('setupCompanyTagline').value.trim() || 'Contractor & Site Tracker';
+      const msgEl = document.getElementById('companySetupMsg');
+
+      if (!name) {
+        msgEl.className = 'error';
+        msgEl.textContent = 'Please enter your company name.';
+        return;
+      }
+
+      companyProfile = { name, tagline };
+      localStorage.setItem('siteCompanyProfile', JSON.stringify(companyProfile));
+      applyCompanyBranding();
+      msgEl.className = 'success';
+      msgEl.textContent = 'Company details saved!';
+
+      setTimeout(() => {
+        document.getElementById('companySetupForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+        msgEl.textContent = '';
+      }, 600);
+    }
+
+    function editCompanyFromApp() {
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      openCompanySetup(true);
+    }
+
+    initAppLogo();
+    applyCompanyBranding();
+
+    function showSection(section) {
+      document.getElementById('dashboardScreen').classList.toggle('hidden', section !== 'dashboard');
+      document.getElementById('workersSection').classList.toggle('hidden', section !== 'workers');
+      document.getElementById('machinerySection').classList.toggle('hidden', section !== 'machinery');
+      document.getElementById('materialsSection').classList.toggle('hidden', section !== 'materials');
+      document.getElementById('reportsSection').classList.toggle('hidden', section !== 'reports');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (section === 'workers') renderSavedWorkerPickers();
+      if (section === 'reports') filterData(currentRange);
+    }
+
+    let adminCreds = JSON.parse(localStorage.getItem('siteAdminCreds')) || { username: 'admin', password: 'admin123' };
+
+    function updateDefaultCredentialHints() {
+      const isDefault = adminCreds.username === 'admin' && adminCreds.password === 'admin123';
+      const loginHint = document.getElementById('defaultLoginHint');
+      const setupHint = document.getElementById('defaultSetupHint');
+      if (loginHint) loginHint.classList.toggle('hidden', !isDefault);
+      if (setupHint) setupHint.classList.toggle('hidden', !isDefault);
+    }
+
+    updateDefaultCredentialHints();
+
+    function toggleSetup(showSetup) {
+      document.getElementById('companySetupForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.toggle('hidden', showSetup);
+      document.getElementById('setupForm').classList.toggle('hidden', !showSetup);
+      document.getElementById('loginMsg').textContent = '';
+      document.getElementById('setupMsg').textContent = '';
+      updateDefaultCredentialHints();
+    }
+
+    function saveNewAdmin() {
+      const currPass = document.getElementById('currentPassVerify').value;
+      const newUser = document.getElementById('newAdminUser').value.trim();
+      const newPass = document.getElementById('newAdminPass').value.trim();
+      const msgEl = document.getElementById('setupMsg');
+
+      if (currPass !== adminCreds.password) {
+        msgEl.className = 'error'; msgEl.textContent = 'Current password is incorrect.'; return;
+      }
+      if (!newUser || !newPass) {
+        msgEl.className = 'error'; msgEl.textContent = 'Enter both new username and password.'; return;
+      }
+      adminCreds = { username: newUser, password: newPass };
+      localStorage.setItem('siteAdminCreds', JSON.stringify(adminCreds));
+      updateDefaultCredentialHints();
+      msgEl.className = 'success'; msgEl.textContent = 'Saved! Returning to login...';
+      setTimeout(() => toggleSetup(false), 1000);
+    }
+
+    function handleLogin() {
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+      if (user === adminCreds.username && pass === adminCreds.password) {
+        sessionStorage.setItem('isAdminLoggedIn', 'true');
+        showApp();
+      } else {
+        document.getElementById('loginMsg').textContent = 'Invalid username or password.';
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('isAdminLoggedIn');
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginPass').value = '';
+      document.getElementById('companySetupForm').classList.add('hidden');
+      document.getElementById('setupForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+      updateDefaultCredentialHints();
+    }
+
+    function showApp() {
+      applyCompanyBranding();
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('adminBadge').textContent = adminCreds.username;
+      renderSavedWorkerPickers();
+      filterData(currentRange);
+      showSection('dashboard');
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('wDate').value = todayStr;
+    document.getElementById('mDate').value = todayStr;
+    document.getElementById('matDate').value = todayStr;
+
+    let workerLogs = JSON.parse(localStorage.getItem('workerLogs')) || [];
+    let machineLogs = JSON.parse(localStorage.getItem('machineLogs')) || [];
+    let materialLogs = JSON.parse(localStorage.getItem('materialLogs')) || [];
+    let savedSites = JSON.parse(localStorage.getItem('civilianSavedSites')) || [];
+    let savedWorkers = JSON.parse(localStorage.getItem('civilianSavedWorkers')) || [];
+    let currentRange = 'day';
+
+    let editingWorkerIndex = null;
+    let editingMachineIndex = null;
+    let editingMaterialIndex = null;
+
+    if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
+      showApp();
+    } else if (!companyProfile) {
+      openCompanySetup(false);
+    }
+
+    // --- WEBVIEW-SAFE SHARE / DATA-URI / CLIPBOARD HELPER ---
+    async function deliverContent(filename, content, mimeType, labelForUser, textOnly = false) {
+      if (navigator.share) {
+        try {
+          if (!textOnly && typeof File !== 'undefined') {
+            const fileObj = new File([content], filename, { type: mimeType });
+            const sharePayload = {
+              title: filename,
+              text: `${APP_NAME} ${labelForUser}: ${filename}`,
+              files: [fileObj]
+            };
+            if (!navigator.canShare || navigator.canShare({ files: [fileObj] })) {
+              await navigator.share(sharePayload);
+              return 'shared file';
+            }
+          }
+          await navigator.share({
+            title: filename,
+            text: content
+          });
+          return 'shared text';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'aborted';
+        }
+      }
+
+      if (!textOnly) {
+        try {
+          const dataUri = 'data:' + mimeType + ',' + encodeURIComponent(content);
+          const link = document.createElement('a');
+          link.href = dataUri;
+          link.download = filename;
+          link.target = '_blank';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          return 'downloaded';
+        } catch (err) {
+          // Continue to clipboard fallback
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(content);
+          alert(`${labelForUser} copied to clipboard.`);
+          return 'copied';
+        } catch (err) {
+          // Continue to prompt fallback
+        }
+      }
+
+      prompt(`Copy this ${labelForUser}:`, content);
+      return 'prompted';
+    }
+
+    // --- JSON BACKUP & RESTORE ---
+    async function exportJSONBackup() {
+      const statusEl = document.getElementById('jsonBackupStatus');
+      const backupObj = {
+        app: APP_NAME,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        companyProfile,
+        workerLogs,
+        machineLogs,
+        materialLogs,
+        savedSites,
+        savedWorkers
+      };
+      const jsonText = JSON.stringify(backupObj, null, 2);
+      const filename = `civilian-backup-${todayStr}.json`;
+
+      const result = await deliverContent(filename, jsonText, 'application/json;charset=utf-8', 'JSON Backup', false);
+      if (result !== 'aborted' && statusEl) {
+        statusEl.textContent = `Backup (${filename}) -> ${result}`;
+      }
+    }
+
+    function triggerJSONImport() {
+      const input = document.getElementById('jsonBackupFileInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function togglePasteBackupBox(forceState) {
+      const box = document.getElementById('pasteBackupBox');
+      if (!box) return;
+      const nextHidden = typeof forceState === 'boolean' ? !forceState : !box.classList.contains('hidden');
+      box.classList.toggle('hidden', nextHidden);
+    }
+
+    function applyParsedBackup(rawText) {
+      const statusEl = document.getElementById('jsonBackupStatus');
+      try {
+        const parsed = JSON.parse(String(rawText || '').trim());
+        if (!parsed || parsed.app !== APP_NAME || !Array.isArray(parsed.workerLogs)) {
+          throw new Error('Invalid CIVILIAN JSON backup');
+        }
+
+        if (!confirm('Import this JSON backup? Existing records on this device will be replaced with the backup data.')) {
+          return;
+        }
+
+        if (parsed.companyProfile && parsed.companyProfile.name) {
+          companyProfile = parsed.companyProfile;
+          localStorage.setItem('siteCompanyProfile', JSON.stringify(companyProfile));
+          applyCompanyBranding();
+        }
+
+        workerLogs = Array.isArray(parsed.workerLogs) ? parsed.workerLogs : [];
+        machineLogs = Array.isArray(parsed.machineLogs) ? parsed.machineLogs : [];
+        materialLogs = Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [];
+        savedSites = Array.isArray(parsed.savedSites) ? parsed.savedSites : [];
+        savedWorkers = Array.isArray(parsed.savedWorkers) ? parsed.savedWorkers : [];
+
+        localStorage.setItem('workerLogs', JSON.stringify(workerLogs));
+        localStorage.setItem('machineLogs', JSON.stringify(machineLogs));
+        localStorage.setItem('materialLogs', JSON.stringify(materialLogs));
+        localStorage.setItem('civilianSavedSites', JSON.stringify(savedSites));
+        localStorage.setItem('civilianSavedWorkers', JSON.stringify(savedWorkers));
+
+        renderSavedWorkerPickers();
+        filterData(currentRange);
+        togglePasteBackupBox(false);
+
+        if (statusEl) {
+          statusEl.textContent = `Restored ${workerLogs.length} workers, ${machineLogs.length} machinery, ${materialLogs.length} materials`;
+        }
+        alert('JSON backup restored successfully!');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '';
+        alert('Invalid JSON backup data. Please check your backup text or file.');
+      }
+    }
+
+    function importJSONBackup(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        applyParsedBackup(e.target.result);
+      };
+      reader.readAsText(file);
+    }
+
+    function importJSONFromTextarea() {
+      const ta = document.getElementById('pasteBackupTextarea');
+      const text = ta ? ta.value : '';
+      if (!text.trim()) {
+        return alert('Paste your JSON backup text first.');
+      }
+      applyParsedBackup(text);
+    }
+
+    function toggleCustomRole() {
+      const role = document.getElementById('wRole').value;
+      document.getElementById('wCustomRole').classList.toggle('hidden', role !== 'Others');
+    }
+
+    function toggleCustomMaterial() {
+      const cat = document.getElementById('matCategory').value;
+      document.getElementById('matCustomName').classList.toggle('hidden', cat !== 'Others');
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function persistSavedDefaults(site, workerNamesList = []) {
+      const cleanSite = (site || '').trim();
+      const namesArr = Array.isArray(workerNamesList) ? workerNamesList : [workerNamesList];
+      let updated = false;
+
+      if (cleanSite && !savedSites.some(s => s.toLowerCase() === cleanSite.toLowerCase())) {
+        savedSites.push(cleanSite);
+        savedSites.sort((a, b) => a.localeCompare(b));
+        localStorage.setItem('civilianSavedSites', JSON.stringify(savedSites));
+        updated = true;
+      }
+
+      namesArr.forEach(rawName => {
+        const cleanName = (rawName || '').trim();
+        if (cleanName && !savedWorkers.some(w => w.toLowerCase() === cleanName.toLowerCase())) {
+          savedWorkers.push(cleanName);
+          updated = true;
+        }
+      });
+
+      if (updated) {
+        savedWorkers.sort((a, b) => a.localeCompare(b));
+        localStorage.setItem('civilianSavedWorkers', JSON.stringify(savedWorkers));
+      }
+
+      renderSavedWorkerPickers();
+    }
+
+    function updateMultiWorkerCountLabel() {
+      const label = document.getElementById('multiWorkerCountLabel');
+      const checkedCount = document.querySelectorAll('.worker-multi-cb:checked').length;
+      if (label) {
+        label.textContent = `Select 2 or more workers for same site & work (${checkedCount} selected)`;
+      }
+    }
+
+    function renderMultiWorkerChips(preselectedNames = []) {
+      const container = document.getElementById('multiWorkerChips');
+      const box = document.getElementById('multiWorkerSelectBox');
+      if (!container) return;
+
+      if (box && editingWorkerIndex !== null) {
+        box.classList.add('hidden');
+        return;
+      } else if (box) {
+        box.classList.remove('hidden');
+      }
+
+      const preLower = new Set(preselectedNames.map(n => n.toLowerCase()));
+
+      if (!savedWorkers.length) {
+        container.innerHTML = '<span style="color:#6c757d; font-size:13px;">Saved workers will appear here after your first entry.</span>';
+        updateMultiWorkerCountLabel();
+        return;
+      }
+
+      container.innerHTML = '';
+      savedWorkers.forEach((name, idx) => {
+        const isChecked = preLower.has(name.toLowerCase());
+        const chip = document.createElement('label');
+        chip.className = 'worker-chip' + (isChecked ? ' selected' : '');
+        chip.htmlFor = `multiWorkerCb_${idx}`;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = `multiWorkerCb_${idx}`;
+        cb.className = 'worker-multi-cb';
+        cb.value = name;
+        cb.checked = isChecked;
+        cb.addEventListener('change', () => {
+          chip.classList.toggle('selected', cb.checked);
+          updateMultiWorkerCountLabel();
+        });
+
+        const span = document.createElement('span');
+        span.textContent = name;
+
+        chip.appendChild(cb);
+        chip.appendChild(span);
+        container.appendChild(chip);
+      });
+
+      updateMultiWorkerCountLabel();
+    }
+
+    function selectAllSavedWorkers() {
+      document.querySelectorAll('.worker-multi-cb').forEach(cb => {
+        cb.checked = true;
+        if (cb.parentElement) cb.parentElement.classList.add('selected');
+      });
+      updateMultiWorkerCountLabel();
+    }
+
+    function clearSelectedWorkerChips() {
+      document.querySelectorAll('.worker-multi-cb').forEach(cb => {
+        cb.checked = false;
+        if (cb.parentElement) cb.parentElement.classList.remove('selected');
+      });
+      updateMultiWorkerCountLabel();
+    }
+
+    function getCheckedMultiWorkers() {
+      return Array.from(document.querySelectorAll('.worker-multi-cb:checked'))
+        .map(cb => cb.value.trim())
+        .filter(Boolean);
+    }
+
+    function renderSavedWorkerPickers() {
+      const sitePicker = document.getElementById('savedSitePicker');
+      const workerPicker = document.getElementById('savedWorkerPicker');
+      if (!sitePicker || !workerPicker) return;
+
+      const currentSiteVal = (document.getElementById('wSite').value || '').trim().toLowerCase();
+      const currentWorkerVal = (document.getElementById('wName').value || '').trim().toLowerCase();
+
+      sitePicker.innerHTML = '<option value="">Saved Sites (Auto-Saved)</option>' +
+        savedSites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      const matchedSite = savedSites.find(s => s.toLowerCase() === currentSiteVal);
+      sitePicker.value = matchedSite || '';
+
+      workerPicker.innerHTML = '<option value="">Saved Workers (Auto-Saved)</option>' +
+        savedWorkers.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+      const matchedWorker = savedWorkers.find(w => w.toLowerCase() === currentWorkerVal);
+      workerPicker.value = matchedWorker || '';
+
+      renderMultiWorkerChips(getCheckedMultiWorkers());
+    }
+
+    function applySavedSite() {
+      const picked = document.getElementById('savedSitePicker').value;
+      if (picked) {
+        document.getElementById('wSite').value = picked;
+      }
+    }
+
+    function applySavedWorker() {
+      const picked = document.getElementById('savedWorkerPicker').value;
+      if (!picked) return;
+
+      const targetCb = Array.from(document.querySelectorAll('.worker-multi-cb'))
+        .find(cb => cb.value.toLowerCase() === picked.toLowerCase());
+      if (targetCb) {
+        targetCb.checked = true;
+        if (targetCb.parentElement) targetCb.parentElement.classList.add('selected');
+        updateMultiWorkerCountLabel();
+      }
+
+      const nameInput = document.getElementById('wName');
+      if (!nameInput.value.trim()) {
+        nameInput.value = picked;
+      }
+    }
+
+    function removeSavedSite() {
+      const picker = document.getElementById('savedSitePicker');
+      const val = picker.value;
+      if (!val) return alert('Select a saved site first to remove.');
+      savedSites = savedSites.filter(s => s !== val);
+      localStorage.setItem('civilianSavedSites', JSON.stringify(savedSites));
+      renderSavedWorkerPickers();
+    }
+
+    function removeSavedWorker() {
+      const picker = document.getElementById('savedWorkerPicker');
+      const val = picker.value;
+      if (!val) return alert('Select a saved worker first to remove.');
+      savedWorkers = savedWorkers.filter(w => w !== val);
+      localStorage.setItem('civilianSavedWorkers', JSON.stringify(savedWorkers));
+      renderSavedWorkerPickers();
+    }
+
+    // --- WORKER CRUD (SINGLE EDIT + MULTI-WORKER INDIVIDUAL SAVE) ---
+    function saveWorkerLog() {
+      const date = document.getElementById('wDate').value;
+      const rawNameInput = document.getElementById('wName').value.trim();
+      const site = document.getElementById('wSite').value.trim();
+      const selectedRole = document.getElementById('wRole').value;
+      const customRole = document.getElementById('wCustomRole').value.trim();
+      const role = selectedRole === 'Others' ? customRole : selectedRole;
+      const status = document.getElementById('wStatus').value;
+      const works = document.getElementById('wWorks').value.trim();
+      const wage = Number(document.getElementById('wWage').value) || 0;
+
+      if (!site) return alert("Enter which site the worker worked at");
+      if (selectedRole === 'Others' && !customRole) return alert("Specify the worker type under Others");
+
+      const pay = status === 'Present' ? wage : (status === 'Half-Day' ? wage / 2 : 0);
+
+      if (editingWorkerIndex !== null) {
+        if (!rawNameInput) return alert("Enter worker name");
+        const entry = { date, name: rawNameInput, site, role, status, works, wage, pay };
+        workerLogs[editingWorkerIndex] = entry;
+        persistSavedDefaults(site, [rawNameInput]);
+        cancelEditWorker();
+        localStorage.setItem('workerLogs', JSON.stringify(workerLogs));
+        filterData(currentRange);
+        return;
+      }
+
+      const batchNames = [];
+      const addUniqueName = (candidate) => {
+        const clean = (candidate || '').trim();
+        if (!clean) return;
+        if (!batchNames.some(existing => existing.toLowerCase() === clean.toLowerCase())) {
+          batchNames.push(clean);
+        }
+      };
+
+      getCheckedMultiWorkers().forEach(addUniqueName);
+      if (rawNameInput) {
+        rawNameInput.split(',').forEach(part => addUniqueName(part));
+      }
+
+      if (!batchNames.length) {
+        return alert("Select at least one worker or enter a worker name");
+      }
+
+      const newEntries = batchNames.map((workerName, idx) => ({
+        id: `${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+        date,
+        name: workerName,
+        site,
+        role,
+        status,
+        works,
+        wage,
+        pay
+      }));
+
+      workerLogs.push(...newEntries);
+      persistSavedDefaults(site, batchNames);
+
+      document.getElementById('wName').value = '';
+      document.getElementById('wCustomRole').value = '';
+      document.getElementById('wWorks').value = '';
+      clearSelectedWorkerChips();
+      renderSavedWorkerPickers();
+
+      localStorage.setItem('workerLogs', JSON.stringify(workerLogs));
+      filterData(currentRange);
+    }
+
+    function editWorkerLog(index) {
+      const item = workerLogs[index];
+      if (!item) return;
+
+      editingWorkerIndex = index;
+      showSection('workers');
+      document.getElementById('wDate').value = item.date;
+      document.getElementById('wName').value = item.name;
+      document.getElementById('wSite').value = item.site || '';
+      if (STANDARD_ROLES.includes(item.role)) {
+        document.getElementById('wRole').value = item.role;
+        document.getElementById('wCustomRole').value = '';
+      } else {
+        document.getElementById('wRole').value = 'Others';
+        document.getElementById('wCustomRole').value = item.role;
+      }
+      toggleCustomRole();
+      document.getElementById('wStatus').value = item.status;
+      document.getElementById('wWorks').value = item.works || '';
+      const inferredWage = item.wage || (item.status === 'Half-Day' ? item.pay * 2 : item.pay) || '';
+      document.getElementById('wWage').value = inferredWage;
+      renderSavedWorkerPickers();
+
+      document.getElementById('workerFormTitle').textContent = '1. Edit Worker Entry';
+      document.getElementById('workerSaveBtn').textContent = 'Update Worker Data';
+      document.getElementById('workerCancelBtn').classList.remove('hidden');
+    }
+
+    function cancelEditWorker() {
+      editingWorkerIndex = null;
+      document.getElementById('workerFormTitle').textContent = '1. Daily Worker Entry';
+      document.getElementById('workerSaveBtn').textContent = 'Save Worker Data';
+      document.getElementById('workerCancelBtn').classList.add('hidden');
+      document.getElementById('wName').value = '';
+      document.getElementById('wSite').value = '';
+      document.getElementById('wCustomRole').value = '';
+      document.getElementById('wCustomRole').classList.add('hidden');
+      document.getElementById('wWorks').value = '';
+      document.getElementById('wWage').value = '';
+      renderSavedWorkerPickers();
+    }
+
+    function deleteWorkerLog(index) {
+      if (!confirm('Delete this worker entry?')) return;
+      workerLogs.splice(index, 1);
+      localStorage.setItem('workerLogs', JSON.stringify(workerLogs));
+      if (editingWorkerIndex === index) cancelEditWorker();
+      filterData(currentRange);
+    }
+
+    // --- MACHINERY CRUD ---
+    function saveMachineLog() {
+      const date = document.getElementById('mDate').value;
+      const site = document.getElementById('mSite').value.trim();
+      const address = document.getElementById('mAddress').value.trim();
+      const type = document.getElementById('mType').value.trim();
+      const hourBasis = document.getElementById('mHourBasis').value.trim();
+      const tripBasis = document.getElementById('mTripBasis').value.trim();
+      const spareAmount = Number(document.getElementById('mSpareAmount').value) || 0;
+
+      if (!site) return alert("Enter site name");
+      if (!type) return alert("Enter type of vehicle or machine");
+
+      const entry = { date, site, address, type, hourBasis, tripBasis, spareAmount };
+
+      if (editingMachineIndex !== null) {
+        machineLogs[editingMachineIndex] = entry;
+        cancelEditMachine();
+      } else {
+        machineLogs.push(entry);
+        resetMachineForm();
+      }
+
+      localStorage.setItem('machineLogs', JSON.stringify(machineLogs));
+      filterData(currentRange);
+    }
+
+    function editMachineLog(index) {
+      const item = machineLogs[index];
+      if (!item) return;
+
+      editingMachineIndex = index;
+      showSection('machinery');
+      document.getElementById('mDate').value = item.date;
+      document.getElementById('mSite').value = item.site || '';
+      document.getElementById('mAddress').value = item.address || '';
+      document.getElementById('mType').value = item.type || item.name || '';
+      document.getElementById('mHourBasis').value = item.hourBasis ?? item.hours ?? '';
+      document.getElementById('mTripBasis').value = item.tripBasis ?? '';
+      document.getElementById('mSpareAmount').value = item.spareAmount ?? item.fuel ?? '';
+
+      document.getElementById('machineFormTitle').textContent = '2. Edit Machinery Entry';
+      document.getElementById('machineSaveBtn').textContent = 'Update Machinery Data';
+      document.getElementById('machineCancelBtn').classList.remove('hidden');
+    }
+
+    function cancelEditMachine() {
+      editingMachineIndex = null;
+      document.getElementById('machineFormTitle').textContent = '2. Daily Machinery Entry';
+      document.getElementById('machineSaveBtn').textContent = 'Save Machinery Data';
+      document.getElementById('machineCancelBtn').classList.add('hidden');
+      resetMachineForm();
+    }
+
+    function resetMachineForm() {
+      document.getElementById('mSite').value = '';
+      document.getElementById('mAddress').value = '';
+      document.getElementById('mType').value = '';
+      document.getElementById('mHourBasis').value = '';
+      document.getElementById('mTripBasis').value = '';
+      document.getElementById('mSpareAmount').value = '';
+    }
+
+    function deleteMachineLog(index) {
+      if (!confirm('Delete this machinery entry?')) return;
+      machineLogs.splice(index, 1);
+      localStorage.setItem('machineLogs', JSON.stringify(machineLogs));
+      if (editingMachineIndex === index) cancelEditMachine();
+      filterData(currentRange);
+    }
+
+    // --- MATERIAL CRUD ---
+    function saveMaterialLog() {
+      const date = document.getElementById('matDate').value;
+      const category = document.getElementById('matCategory').value;
+      const customName = document.getElementById('matCustomName').value.trim();
+      const material = category === 'Others' ? customName : category;
+      const qty = Number(document.getElementById('matQty').value) || 0;
+      const unit = document.getElementById('matUnit').value.trim() || 'units';
+      const source = document.getElementById('matSource').value.trim();
+      const site = document.getElementById('matSite').value.trim();
+
+      if (!material) return alert("Select a material option or enter a material name under Others");
+      if (!source) return alert("Enter where the material comes from");
+      if (!site) return alert("Enter which site the material is placed at");
+
+      const entry = { date, category, customName, material, qty, unit, source, site };
+
+      if (editingMaterialIndex !== null) {
+        materialLogs[editingMaterialIndex] = entry;
+        cancelEditMaterial();
+      } else {
+        materialLogs.push(entry);
+        resetMaterialForm();
+      }
+
+      localStorage.setItem('materialLogs', JSON.stringify(materialLogs));
+      filterData(currentRange);
+    }
+
+    function editMaterialLog(index) {
+      const item = materialLogs[index];
+      if (!item) return;
+
+      editingMaterialIndex = index;
+      showSection('materials');
+      document.getElementById('matDate').value = item.date;
+      if (STANDARD_MATERIALS.includes(item.material)) {
+        document.getElementById('matCategory').value = item.material;
+        document.getElementById('matCustomName').value = '';
+      } else {
+        document.getElementById('matCategory').value = 'Others';
+        document.getElementById('matCustomName').value = item.material;
+      }
+      toggleCustomMaterial();
+      document.getElementById('matQty').value = item.qty;
+      document.getElementById('matUnit').value = item.unit;
+      document.getElementById('matSource').value = item.source;
+      document.getElementById('matSite').value = item.site;
+
+      document.getElementById('matFormTitle').textContent = '3. Edit Material Entry';
+      document.getElementById('matSaveBtn').textContent = 'Update Material Data';
+      document.getElementById('matCancelBtn').classList.remove('hidden');
+    }
+
+    function cancelEditMaterial() {
+      editingMaterialIndex = null;
+      document.getElementById('matFormTitle').textContent = '3. Materials Entry (Source & Site Placement)';
+      document.getElementById('matSaveBtn').textContent = 'Save Material Data';
+      document.getElementById('matCancelBtn').classList.add('hidden');
+      resetMaterialForm();
+    }
+
+    function deleteMaterialLog(index) {
+      if (!confirm('Delete this material entry?')) return;
+      materialLogs.splice(index, 1);
+      localStorage.setItem('materialLogs', JSON.stringify(materialLogs));
+      if (editingMaterialIndex === index) cancelEditMaterial();
+      filterData(currentRange);
+    }
+
+    function resetMaterialForm() {
+      document.getElementById('matCategory').value = 'Electrical Things';
+      document.getElementById('matCustomName').value = '';
+      document.getElementById('matCustomName').classList.add('hidden');
+      document.getElementById('matQty').value = '';
+      document.getElementById('matUnit').value = '';
+      document.getElementById('matSource').value = '';
+      document.getElementById('matSite').value = '';
+    }
+
+    // --- FILTERING & REPORTING ---
+    function isWithinRange(dateStr, range) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const entryDate = new Date(dateStr + 'T00:00:00');
+      const diffDays = (today - entryDate) / (1000 * 60 * 60 * 24);
+      if (range === 'day') return diffDays === 0;
+      if (range === 'week') return diffDays >= 0 && diffDays <= 7;
+      if (range === 'month') return diffDays >= 0 && diffDays <= 30;
+      return false;
+    }
+
+    function populateWorkerFilters(range) {
+      const siteSelect = document.getElementById('workerSiteFilter');
+      const prevSite = siteSelect.value;
+      const sites = [...new Set([
+        ...savedSites,
+        ...workerLogs
+          .filter(w => isWithinRange(w.date, range) && (w.site || '').trim())
+          .map(w => w.site.trim())
+      ])].sort((a, b) => a.localeCompare(b));
+
+      siteSelect.innerHTML = '<option value="">All Sites</option>' +
+        sites.map(site => `<option value="${escapeHtml(site)}">${escapeHtml(site)}</option>`).join('');
+      siteSelect.value = sites.includes(prevSite) ? prevSite : '';
+
+      const nameSelect = document.getElementById('workerNameSelect');
+      const currentTyped = (document.getElementById('workerNameFilter').value || '').trim();
+      const names = [...new Set([
+        ...savedWorkers,
+        ...workerLogs
+          .filter(w => isWithinRange(w.date, range) && (w.name || '').trim())
+          .map(w => w.name.trim())
+      ])].sort((a, b) => a.localeCompare(b));
+
+      nameSelect.innerHTML = '<option value="">All Workers (Dropdown)</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+      const matchedOption = names.find(n => n.toLowerCase() === currentTyped.toLowerCase());
+      nameSelect.value = matchedOption || '';
+    }
+
+    function syncWorkerNameFromSelect() {
+      const picked = document.getElementById('workerNameSelect').value;
+      document.getElementById('workerNameFilter').value = picked;
+      filterData(currentRange);
+    }
+
+    function getRangeWorkers(range) {
+      return workerLogs
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => isWithinRange(item.date, range));
+    }
+
+    function getFilteredWorkers(range) {
+      const selectedSite = (document.getElementById('workerSiteFilter').value || '').trim().toLowerCase();
+      const nameQuery = (document.getElementById('workerNameFilter').value || '').trim().toLowerCase();
+
+      return getRangeWorkers(range).filter(({ item }) => {
+        const itemSite = (item.site || '').trim().toLowerCase();
+        const itemName = (item.name || '').trim().toLowerCase();
+        if (selectedSite && itemSite !== selectedSite) return false;
+        if (nameQuery && !itemName.includes(nameQuery)) return false;
+        return true;
+      });
+    }
+
+    function renderSiteBreakdown(range, filteredWorkers) {
+      const container = document.getElementById('siteBreakdownCards');
+      const sourceList = filteredWorkers.map(({ item }) => item);
+      if (!sourceList.length) {
+        container.innerHTML = '<div class="stat-card" style="border-left-color:#6c757d;"><strong>No Site Records</strong><div class="meta">No worker entries found for this period/filter.</div></div>';
+        return;
+      }
+
+      const siteMap = new Map();
+      sourceList.forEach(w => {
+        const siteKey = (w.site || 'Unspecified Site').trim();
+        if (!siteMap.has(siteKey)) {
+          siteMap.set(siteKey, { site: siteKey, entries: 0, pay: 0, workers: new Set() });
+        }
+        const entry = siteMap.get(siteKey);
+        entry.entries += 1;
+        entry.pay += Number(w.pay) || 0;
+        if ((w.name || '').trim()) entry.workers.add(w.name.trim());
+      });
+
+      container.innerHTML = [...siteMap.values()]
+        .sort((a, b) => a.site.localeCompare(b.site))
+        .map(s => `
+          <div class="stat-card">
+            <strong>${escapeHtml(s.site)}</strong>
+            <div>Total Pay: <b>₹${s.pay}</b></div>
+            <div class="meta">Records: ${s.entries} | Unique Workers: ${s.workers.size}</div>
+          </div>
+        `).join('');
+    }
+
+    function renderIndividualWorkerCard(range, filteredWorkers) {
+      const card = document.getElementById('individualWorkerCard');
+      const nameQuery = (document.getElementById('workerNameFilter').value || '').trim();
+      const rows = filteredWorkers.map(({ item }) => item);
+
+      if (!nameQuery) {
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+
+      const rangeLabel = { day: 'Today', week: 'Last 7 Days (Week)', month: 'Last 30 Days (Month)' }[range] || range;
+      const presentCount = rows.filter(r => r.status === 'Present').length;
+      const halfDayCount = rows.filter(r => r.status === 'Half-Day').length;
+      const lsCount = rows.filter(r => r.status === 'LS').length;
+      const absentCount = rows.filter(r => r.status === 'Absent').length;
+      const totalPay = rows.reduce((sum, r) => sum + (Number(r.pay) || 0), 0);
+      const sitesList = [...new Set(rows.map(r => (r.site || '-').trim()).filter(Boolean))];
+      const uniqueNames = [...new Set(rows.map(r => (r.name || '').trim()).filter(Boolean))];
+      const displayLabel = uniqueNames.length === 1 ? uniqueNames[0] : nameQuery;
+
+      card.classList.remove('hidden');
+      card.innerHTML = `
+        <strong>Individual Worker Report – ${escapeHtml(displayLabel)} (${escapeHtml(rangeLabel)})</strong>
+        <div style="margin-top:6px;">
+          Total Pay: <b>₹${totalPay}</b> &nbsp;|&nbsp;
+          Entries: <b>${rows.length}</b> &nbsp;|&nbsp;
+          Present: <b>${presentCount}</b> &nbsp;|&nbsp;
+          Half-Day: <b>${halfDayCount}</b> &nbsp;|&nbsp;
+          LS: <b>${lsCount}</b> &nbsp;|&nbsp;
+          Absent: <b>${absentCount}</b>
+        </div>
+        <div style="margin-top:4px; color:#555; font-size:13px;">
+          Sites Worked: ${sitesList.length ? escapeHtml(sitesList.join(', ')) : '-'}
+        </div>
+      `;
+    }
+
+    function clearWorkerFilters() {
+      document.getElementById('workerSiteFilter').value = '';
+      document.getElementById('workerNameSelect').value = '';
+      document.getElementById('workerNameFilter').value = '';
+      filterData(currentRange);
+    }
+
+    function filterData(range) {
+      currentRange = range;
+      ['day', 'week', 'month'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === range));
+      populateWorkerFilters(range);
+
+      const companyLabel = (companyProfile && companyProfile.name) ? companyProfile.name + ' | ' : '';
+      const rangeLabels = { day: 'Today (' + todayStr + ')', week: 'Last 7 Days (Week)', month: 'Last 30 Days (Month)' };
+      const selectedSite = (document.getElementById('workerSiteFilter').value || '').trim();
+      const nameQuery = (document.getElementById('workerNameFilter').value || '').trim();
+      const filterParts = [];
+      if (selectedSite) filterParts.push('Site: ' + selectedSite);
+      if (nameQuery) filterParts.push('Worker: ' + nameQuery);
+      const filterSuffix = filterParts.length ? ' | ' + filterParts.join(' | ') : '';
+
+      document.getElementById('printReportMeta').textContent =
+        APP_NAME + ' | ' + companyLabel + 'Report Period: ' + rangeLabels[range] + filterSuffix + ' | Generated on: ' + new Date().toLocaleDateString();
+
+      const filteredWorkers = getFilteredWorkers(range);
+      renderSiteBreakdown(range, filteredWorkers);
+      renderIndividualWorkerCard(range, filteredWorkers);
+
+      const wBody = document.querySelector('#workerTable tbody');
+      wBody.innerHTML = '';
+      let totalPay = 0;
+      filteredWorkers.forEach(({ item: w, idx }) => {
+        totalPay += Number(w.pay) || 0;
+        wBody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(w.date)}</td>
+            <td>${escapeHtml(w.name)}</td>
+            <td>${escapeHtml(w.site || '-')}</td>
+            <td>${escapeHtml(w.role)}</td>
+            <td>${escapeHtml(w.status)}</td>
+            <td>${escapeHtml(w.works || '-')}</td>
+            <td>₹${w.pay}</td>
+            <td class="no-print">
+              <button type="button" class="btn-edit" onclick="editWorkerLog(${idx})">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteWorkerLog(${idx})">Delete</button>
+            </td>
+          </tr>`;
+      });
+      document.getElementById('totalWages').innerHTML =
+        `<strong>Total Wages: ₹${totalPay}</strong> <span style="color:#666; font-size:13px;">(${filteredWorkers.length} record${filteredWorkers.length === 1 ? '' : 's'})</span>`;
+
+      const mBody = document.querySelector('#machineTable tbody');
+      mBody.innerHTML = '';
+      let machineCount = 0, totalSpare = 0;
+      machineLogs.forEach((m, idx) => {
+        if (!isWithinRange(m.date, range)) return;
+        const spare = Number(m.spareAmount ?? m.fuel) || 0;
+        machineCount++;
+        totalSpare += spare;
+        mBody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(m.date)}</td>
+            <td>${escapeHtml(m.site || '-')}</td>
+            <td>${escapeHtml(m.address || '-')}</td>
+            <td>${escapeHtml(m.type || m.name || '-')}</td>
+            <td>${escapeHtml(m.hourBasis ?? m.hours ?? '-')}</td>
+            <td>${escapeHtml(m.tripBasis || '-')}</td>
+            <td>₹${spare}</td>
+            <td class="no-print">
+              <button type="button" class="btn-edit" onclick="editMachineLog(${idx})">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteMachineLog(${idx})">Delete</button>
+            </td>
+          </tr>`;
+      });
+      document.getElementById('totalMachine').innerHTML = `<strong>Entries: ${machineCount} | Total Spare Amount: ₹${totalSpare}</strong>`;
+
+      const matBody = document.querySelector('#materialTable tbody');
+      matBody.innerHTML = '';
+      let matCount = 0;
+      materialLogs.forEach((mat, idx) => {
+        if (!isWithinRange(mat.date, range)) return;
+        matCount++;
+        matBody.innerHTML += `
+          <tr>
+            <td>${escapeHtml(mat.date)}</td>
+            <td>${escapeHtml(mat.material)}</td>
+            <td>${escapeHtml(mat.qty)} ${escapeHtml(mat.unit)}</td>
+            <td>${escapeHtml(mat.source)}</td>
+            <td>${escapeHtml(mat.site)}</td>
+            <td class="no-print">
+              <button type="button" class="btn-edit" onclick="editMaterialLog(${idx})">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteMaterialLog(${idx})">Delete</button>
+            </td>
+          </tr>`;
+      });
+      document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
+
+      if (!document.getElementById('reportPreviewBox').classList.contains('hidden')) {
+        refreshReportPreviewText();
+      }
+    }
+
+    // --- IN-APP REPORT PREVIEW, COPY & SHARE (WEBVIEW SAFE) ---
+    function buildReportSummaryText() {
+      const companyName = (companyProfile && companyProfile.name) ? companyProfile.name : 'SITE MANAGER';
+      const meta = document.getElementById('printReportMeta').textContent || '';
+      const wagesLine = document.getElementById('totalWages').textContent || 'Total Wages: ₹0';
+      const machineLine = document.getElementById('totalMachine').textContent || 'Entries: 0 | Total Spare Amount: ₹0';
+      const matLine = document.getElementById('totalMaterials').textContent || 'Total Material Entries: 0';
+
+      const workers = getFilteredWorkers(currentRange).map(({ item }) => item);
+      const machines = machineLogs.filter(m => isWithinRange(m.date, currentRange));
+      const materials = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
+
+      const lines = [
+        `${APP_NAME} - ${companyName}`,
+        meta,
+        '----------------------------------------',
+        `WORKERS (${wagesLine})`,
+        ...(workers.length
+          ? workers.map(w => `• ${w.date} | ${w.name} | ${w.site || '-'} | ${w.role} | ${w.status} | ${w.works || '-'} | ₹${w.pay}`)
+          : ['No worker records'])
+      ];
+
+      // Site-wise totals inside report text
+      const siteTotals = new Map();
+      workers.forEach(w => {
+        const s = (w.site || 'Unspecified Site').trim();
+        siteTotals.set(s, (siteTotals.get(s) || 0) + (Number(w.pay) || 0));
+      });
+      if (siteTotals.size) {
+        lines.push('Site-Wise Pay:');
+        siteTotals.forEach((amt, siteName) => lines.push(`  - ${siteName}: ₹${amt}`));
+      }
+
+      lines.push(
+        '----------------------------------------',
+        `MACHINERY (${machineLine})`,
+        ...(machines.length
+          ? machines.map(m => `• ${m.date} | ${m.site || '-'} | ${m.type || m.name || '-'} | Hrs: ${m.hourBasis ?? m.hours ?? '-'} | Trips: ${m.tripBasis || '-'} | Spare: ₹${Number(m.spareAmount ?? m.fuel) || 0}`)
+          : ['No machinery records']),
+        '----------------------------------------',
+        `MATERIALS (${matLine})`,
+        ...(materials.length
+          ? materials.map(mat => `• ${mat.date} | ${mat.material} | ${mat.qty} ${mat.unit} | From: ${mat.source} | At: ${mat.site}`)
+          : ['No material records'])
+      );
+
+      return lines.join('\n');
+    }
+
+    function refreshReportPreviewText() {
+      const ta = document.getElementById('reportPreviewTextarea');
+      if (ta) ta.value = buildReportSummaryText();
+    }
+
+    function toggleReportPreview(forceState) {
+      const box = document.getElementById('reportPreviewBox');
+      if (!box) return;
+      const nextHidden = typeof forceState === 'boolean' ? !forceState : !box.classList.contains('hidden');
+      box.classList.toggle('hidden', nextHidden);
+      if (!nextHidden) refreshReportPreviewText();
+    }
+
+    function openReportPreview() {
+      filterData(currentRange);
+      toggleReportPreview(true);
+      document.getElementById('reportPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function copyReportPreviewText() {
+      filterData(currentRange);
+      const text = buildReportSummaryText();
+      refreshReportPreviewText();
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          const statusEl = document.getElementById('jsonBackupStatus');
+          if (statusEl) statusEl.textContent = 'Report copied to clipboard';
+          alert('Report text copied to clipboard!');
+          return;
+        } catch (err) {
+          // Fallback to textarea select / prompt
+        }
+      }
+
+      const ta = document.getElementById('reportPreviewTextarea');
+      if (ta) {
+        document.getElementById('reportPreviewBox').classList.remove('hidden');
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          alert('Report text copied!');
+          return;
+        } catch (err) {
+          // Ignore
+        }
+      }
+      prompt('Copy this report:', text);
+    }
+
+    async function shareReportText() {
+      filterData(currentRange);
+      const text = buildReportSummaryText();
+      refreshReportPreviewText();
+      const filename = `civilian-report-${currentRange}-${todayStr}.txt`;
+      const result = await deliverContent(filename, text, 'text/plain;charset=utf-8', 'Report', true);
+      const statusEl = document.getElementById('jsonBackupStatus');
+      if (result !== 'aborted' && statusEl) {
+        statusEl.textContent = `Report -> ${result}`;
+      }
+    }
+
+    // --- CSV EXPORT (WEBVIEW-SAFE SHARE + DATA URI + CLIPBOARD FALLBACK) ---
+    async function downloadCSV(filename, rows) {
+      if (!rows.length) return alert('No data in the selected period to export.');
+      const csvContent = rows
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const result = await deliverContent(filename, csvContent, 'text/csv;charset=utf-8', 'CSV Export', false);
+      const statusEl = document.getElementById('jsonBackupStatus');
+      if (result !== 'aborted' && statusEl) {
+        statusEl.textContent = `CSV (${filename}) -> ${result}`;
+      }
+    }
+
+    function exportWorkersCSV() {
+      const filtered = getFilteredWorkers(currentRange).map(({ item }) => item);
+      const rows = [['Date', 'Name', 'Site', 'Worker Type', 'Status', 'Works', 'Pay (INR)']].concat(
+        filtered.map(w => [w.date, w.name, w.site || '-', w.role, w.status, w.works || '-', w.pay])
+      );
+      downloadCSV(`civilian-workers-${currentRange}-${todayStr}.csv`, rows);
+    }
+
+    function exportMachinesCSV() {
+      const filtered = machineLogs.filter(m => isWithinRange(m.date, currentRange));
+      const rows = [['Date', 'Site Name', 'Vehicle Address', 'Type of Vehicle or Machine', 'Hour Basis', 'Trip Basis', 'Spare Amount (INR)']].concat(
+        filtered.map(m => [
+          m.date,
+          m.site || '-',
+          m.address || '-',
+          m.type || m.name || '-',
+          m.hourBasis ?? m.hours ?? '-',
+          m.tripBasis || '-',
+          m.spareAmount ?? m.fuel ?? 0
+        ])
+      );
+      downloadCSV(`civilian-machinery-${currentRange}-${todayStr}.csv`, rows);
+    }
+
+    function exportMaterialsCSV() {
+      const filtered = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
+      const rows = [['Date', 'Material', 'Quantity', 'Unit', 'Came From', 'Placed At Site']].concat(
+        filtered.map(mat => [mat.date, mat.material, mat.qty, mat.unit, mat.source, mat.site])
+      );
+      downloadCSV(`civilian-materials-${currentRange}-${todayStr}.csv`, rows);
+    }
+  </script>
+</body>
+</html>
