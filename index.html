@@ -108,15 +108,20 @@
     .pdf-modal-body table th { background: #222; color: #fff; font-size: 12px; }
     .pdf-modal-body table td { font-size: 12px; }
     .pdf-status-note { font-size: 12px; color: #155724; background: #d4edda; padding: 8px 10px; border-radius: 5px; margin-bottom: 10px; line-height: 1.4; }
+    .transfer-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+    .transfer-box-head button { width: auto; margin: 0; }
     .report-text-preview {
-      width: 100%; min-height: 140px; font-family: monospace; font-size: 12px;
-      background: #f8f9fa; border: 1px solid #ced4da; border-radius: 6px; padding: 10px; margin-top: 12px;
+      width: 100%; min-height: 160px; font-family: monospace; font-size: 12px;
+      background: #f8f9fa; border: 1px solid #adb5bd; border-radius: 6px; padding: 10px; margin-top: 6px;
     }
 
     @media print {
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
       .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .report-top-bar, .reliable-guide-banner, .pdf-modal-bar, .pdf-status-note, .no-print { display: none !important; }
+      .pdf-modal-overlay { position: static; background: none; padding: 0; display: block !important; }
+      .pdf-modal-card { max-height: none; box-shadow: none; border-radius: 0; }
+      .pdf-modal-body { overflow: visible; padding: 0; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -325,7 +330,7 @@
         </div>
 
         <div class="reliable-guide-banner">
-          <b>Reliable In-App Mode:</b> Reports open cleanly inside CIVILIAN without damaged-file errors. Inside the report viewer, tap <b>WhatsApp</b> to send directly to WhatsApp, <b>Copy Text</b> to paste anywhere, or <b>Save .txt File</b> to save a complete text report.
+          <b>Reliable In-App Mode:</b> Reports open cleanly inside CIVILIAN without damaged-file errors. Inside the report viewer, use the <b>Report Transfer Box</b> (with <b>Select All</b>), tap <b>WhatsApp</b> to send directly, <b>Copy Text</b> to copy, or <b>Save .txt File</b> to save a text report.
         </div>
 
         <p id="printReportMeta" class="print-meta"></p>
@@ -1435,6 +1440,16 @@
       return lines.join('\n');
     }
 
+    function selectModalTransferBox() {
+      const ta = document.getElementById('modalReportTextArea');
+      if (!ta) return;
+      ta.focus();
+      ta.select();
+      try {
+        ta.setSelectionRange(0, ta.value.length);
+      } catch (e) {}
+    }
+
     function openInAppReportModal(sectionKey, data, statusNote) {
       activeReportSectionKey = sectionKey;
       document.getElementById('pdfModalTitle').textContent = data.title;
@@ -1463,7 +1478,11 @@
         <h2>${escapeHtml(APP_NAME)} – ${escapeHtml(data.companyName)}</h2>
         <div class="meta">${escapeHtml(data.meta)}</div>
         ${sectionsHtml}
-        <textarea id="modalReportTextArea" class="report-text-preview" readonly>${escapeHtml(reportText)}</textarea>
+        <div class="transfer-box-head">
+          <b style="font-size:13px; color:#111;">Report Transfer Box</b>
+          <button type="button" class="btn-export" style="padding:6px 10px; font-size:12px;" onclick="selectModalTransferBox()">Select All</button>
+        </div>
+        <textarea id="modalReportTextArea" class="report-text-preview">${escapeHtml(reportText)}</textarea>
       `;
 
       const overlay = document.getElementById('pdfModalOverlay');
@@ -1489,11 +1508,19 @@
       }
     }
 
-    function openWhatsAppReportShare() {
-      if (!activeReportSectionKey) return;
+    function getActiveTransferBoxText() {
+      const ta = document.getElementById('modalReportTextArea');
+      if (ta && typeof ta.value === 'string' && ta.value.trim()) {
+        return ta.value;
+      }
+      if (!activeReportSectionKey) return '';
       const data = getReportSectionData(activeReportSectionKey);
-      if (!data) return;
-      const shareText = buildFormattedReportText(data);
+      return data ? buildFormattedReportText(data) : '';
+    }
+
+    function openWhatsAppReportShare() {
+      const shareText = getActiveTransferBoxText();
+      if (!shareText) return;
       const waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
 
       const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -1507,7 +1534,7 @@
       const data = getReportSectionData(activeReportSectionKey);
       if (!data) return;
 
-      const text = buildFormattedReportText(data);
+      const text = getActiveTransferBoxText();
       const safeTitle = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const fileName = `civilian-${safeTitle}-${currentRange}-${todayStr}.txt`;
       const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
@@ -1523,10 +1550,8 @@
     }
 
     async function copyActiveReportText() {
-      if (!activeReportSectionKey) return;
-      const data = getReportSectionData(activeReportSectionKey);
-      if (!data) return;
-      const text = buildFormattedReportText(data);
+      const text = getActiveTransferBoxText();
+      if (!text) return;
 
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1536,24 +1561,20 @@
         }
       } catch (e) {}
 
-      const ta = document.getElementById('modalReportTextArea');
-      if (ta) {
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          alert('Report text selected/copied! You can paste it into WhatsApp or Notes.');
-          return;
-        } catch (e) {}
-      }
-      alert('Long-press the text box below to copy the report.');
+      selectModalTransferBox();
+      try {
+        document.execCommand('copy');
+        alert('Report text selected/copied! You can paste it into WhatsApp or Notes.');
+        return;
+      } catch (e) {}
+      alert('Tap "Select All" or long-press the Report Transfer Box below to copy.');
     }
 
     async function openReportModal(sectionKey, mode = 'modal') {
       const data = getReportSectionData(sectionKey);
       if (!data) return alert('No records in the selected period.');
 
-      const note = 'Viewing report inside CIVILIAN. Tap WhatsApp to open WhatsApp directly, Copy Text to copy, or Save .txt File to save a text report.';
+      const note = 'Viewing report inside CIVILIAN. Use the Report Transfer Box below (or tap Select All), WhatsApp, Copy Text, or Save .txt File.';
       openInAppReportModal(sectionKey, data, note);
 
       if (mode === 'whatsapp') {
