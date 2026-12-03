@@ -41,6 +41,8 @@
     .tabs { display: flex; gap: 5px; }
     .tabs button { flex: 1; background: #6c757d; font-size: 14px; padding: 10px 5px; }
     .tabs button.active { background: #28a745; }
+    .report-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .report-top-bar h3 { margin: 0; font-size: 16px; color: #004085; }
     .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .pdf-btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pdf-btn-group button { margin: 0; }
@@ -61,7 +63,7 @@
     th { background: #007bff; color: white; }
     .header-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
     .header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-left: auto; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .error { color: #dc3545; font-size: 14px; }
     .success { color: #28a745; font-size: 14px; }
     .brand-block { text-align: center; padding: 8px 8px 14px; }
@@ -82,10 +84,35 @@
     .section-top button { width: auto; padding: 9px 14px; }
     @media (max-width: 520px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
+    /* IN-APP PDF SHEET MODAL (PREVENTS LEAVING APP ON BACK BUTTON) */
+    .pdf-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .pdf-modal-card {
+      background: #fff; width: 100%; max-width: 820px; max-height: 90vh;
+      border-radius: 10px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.28);
+    }
+    .pdf-modal-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 12px 14px; background: #1e293b; color: #fff;
+    }
+    .pdf-modal-bar strong { font-size: 15px; }
+    .pdf-modal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pdf-modal-actions button { width: auto; margin: 0; padding: 8px 12px; font-size: 13px; }
+    .pdf-modal-body { padding: 16px; overflow-y: auto; font-size: 13px; color: #111; }
+    .pdf-modal-body h2 { margin: 0 0 4px; color: #007bff; font-size: 18px; }
+    .pdf-modal-body .meta { font-size: 12px; color: #555; margin-bottom: 10px; }
+    .pdf-modal-body .summary { font-size: 13px; font-weight: bold; margin: 8px 0 12px; padding: 8px 10px; background: #f4f6f9; border-left: 4px solid #007bff; }
+    .pdf-modal-body table th { background: #222; color: #fff; font-size: 12px; }
+    .pdf-modal-body table td { font-size: 12px; }
+    .pdf-status-note { font-size: 12px; color: #155724; background: #d4edda; padding: 6px 10px; border-radius: 5px; margin-bottom: 10px; }
+
     @media print {
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
-      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .no-print { display: none !important; }
+      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .report-top-bar, .no-print { display: none !important; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -286,7 +313,14 @@
     <div id="reportsSection" class="section-page hidden">
       <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>4. Reports</h3></div>
       <div class="box">
-        <h3 style="margin-top: 0;">4. Reports (Day / Week / Month)</h3>
+        <!-- COMMON TOP PDF CONTROLS FOR ALL 3 SECTIONS -->
+        <div class="report-top-bar">
+          <h3>Complete Report PDF (Workers + Machinery + Materials)</h3>
+          <div class="pdf-btn-group">
+            <button type="button" class="btn-print" onclick="downloadSectionPDF('all')">Download Full PDF</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('all')">Share Full PDF</button>
+          </div>
+        </div>
 
         <p id="printReportMeta" class="print-meta"></p>
         <div class="tabs">
@@ -397,6 +431,20 @@
     </div>
   </div>
 
+  <!-- IN-APP PDF VIEWER MODAL (STAYS INSIDE APP — NEVER EXITS ON BACK) -->
+  <div id="pdfModalOverlay" class="pdf-modal-overlay hidden">
+    <div class="pdf-modal-card">
+      <div class="pdf-modal-bar">
+        <strong id="pdfModalTitle">PDF Report Preview</strong>
+        <div class="pdf-modal-actions">
+          <button type="button" class="btn-success" onclick="shareActiveModalPDF()">Share / Save PDF File</button>
+          <button type="button" class="btn-secondary" onclick="closePDFModal()">← Back to Reports</button>
+        </div>
+      </div>
+      <div id="pdfModalBody" class="pdf-modal-body"></div>
+    </div>
+  </div>
+
   <script>
     const APP_NAME = 'CIVILIAN';
     const LOGO_SRC = './IMG-20261120-WA0013.jpg';
@@ -484,6 +532,7 @@
     applyCompanyBranding();
 
     function showSection(section) {
+      closePDFModal(true);
       document.getElementById('dashboardScreen').classList.toggle('hidden', section !== 'dashboard');
       document.getElementById('workersSection').classList.toggle('hidden', section !== 'workers');
       document.getElementById('machinerySection').classList.toggle('hidden', section !== 'machinery');
@@ -581,12 +630,22 @@
     let editingWorkerIndex = null;
     let editingMachineIndex = null;
     let editingMaterialIndex = null;
+    let activePDFSectionKey = null;
 
     if (sessionStorage.getItem('isAdminLoggedIn') === 'true') {
       showApp();
     } else if (!companyProfile) {
       openCompanySetup(false);
     }
+
+    // Handle Android Back Button inside PDF Modal without closing app
+    window.addEventListener('popstate', function() {
+      const overlay = document.getElementById('pdfModalOverlay');
+      if (overlay && !overlay.classList.contains('hidden')) {
+        overlay.classList.add('hidden');
+        activePDFSectionKey = null;
+      }
+    });
 
     function toggleCustomRole() {
       const role = document.getElementById('wRole').value;
@@ -1283,45 +1342,149 @@
       document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
     }
 
-    // --- SECTION PDF MODEL BUILDER (DOWNLOAD PDF & SHARE PDF) ---
+    // --- REAL BINARY .PDF GENERATOR (%PDF-1.4) + IN-APP MODAL VIEWER ---
+    function sanitizePDFAscii(str) {
+      return String(str ?? '')
+        .replace(/₹/g, 'Rs.')
+        .replace(/–|—/g, '-')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapePDFText(str) {
+      return sanitizePDFAscii(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+    }
+
+    function wrapPDFLine(text, maxChars) {
+      const clean = sanitizePDFAscii(text);
+      if (!clean) return [''];
+      const words = clean.split(' ');
+      const out = [];
+      let current = '';
+      words.forEach(word => {
+        if (!current) {
+          current = word.slice(0, maxChars);
+        } else if ((current + ' ' + word).length <= maxChars) {
+          current += ' ' + word;
+        } else {
+          out.push(current);
+          current = word.slice(0, maxChars);
+        }
+      });
+      if (current) out.push(current);
+      return out;
+    }
+
+    function buildRealPDFUint8Array(data) {
+      const lines = [];
+      lines.push(`${APP_NAME} - ${data.companyName}`);
+      lines.push(data.title);
+      lines.push(data.meta);
+      lines.push('====================================================================');
+
+      data.sections.forEach(sec => {
+        lines.push('');
+        lines.push(sec.heading.toUpperCase());
+        lines.push(sec.summaryText);
+        lines.push('--------------------------------------------------------------------');
+        if (!sec.tableRows.length) {
+          lines.push('No records found for this period.');
+        } else {
+          sec.tableRows.forEach((row, rIdx) => {
+            const rowJoined = sec.headers.map((h, i) => `${h}: ${row[i] ?? '-'}`).join(' | ');
+            wrapPDFLine(`${rIdx + 1}. ${rowJoined}`, 86).forEach(wLine => lines.push(wLine));
+          });
+        }
+      });
+
+      // Paginate lines (46 lines per A4 page)
+      const linesPerPage = 46;
+      const pages = [];
+      for (let i = 0; i < lines.length; i += linesPerPage) {
+        pages.push(lines.slice(i, i + linesPerPage));
+      }
+      if (!pages.length) pages.push(['No records']);
+
+      // Build PDF objects: 1=Catalog, 2=Pages, 3=Font, then pairs of (Page, ContentStream)
+      const objects = [];
+      const pageObjNums = [];
+      let nextObjNum = 4;
+
+      pages.forEach(() => {
+        pageObjNums.push(nextObjNum);
+        nextObjNum += 2;
+      });
+
+      objects[1] = `1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`;
+      objects[2] = `2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`;
+      objects[3] = `3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`;
+
+      pages.forEach((pageLines, idx) => {
+        const pageObj = pageObjNums[idx];
+        const contentObj = pageObj + 1;
+        let stream = 'BT\n/F1 10 Tf\n40 795 Td\n15 TL\n';
+        pageLines.forEach((line, lIdx) => {
+          const escaped = escapePDFText(line);
+          if (lIdx === 0) {
+            stream += `(${escaped}) Tj\n`;
+          } else {
+            stream += `T* (${escaped}) Tj\n`;
+          }
+        });
+        stream += 'ET\n';
+
+        objects[pageObj] = `${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`;
+        objects[contentObj] = `${contentObj} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`;
+      });
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      for (let i = 1; i < objects.length; i++) {
+        offsets[i] = pdf.length;
+        pdf += objects[i];
+      }
+      const xrefStart = pdf.length;
+      pdf += `xref\n0 ${objects.length}\n`;
+      pdf += '0000000000 65535 f \n';
+      for (let i = 1; i < objects.length; i++) {
+        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) {
+        bytes[i] = pdf.charCodeAt(i) & 0xff;
+      }
+      return bytes;
+    }
+
     function getSectionPDFData(sectionKey) {
       filterData(currentRange);
       const companyName = (companyProfile && companyProfile.name) ? companyProfile.name : 'SITE MANAGER';
       const meta = document.getElementById('printReportMeta').textContent || '';
 
-      if (sectionKey === 'workers') {
-        const rows = getFilteredWorkers(currentRange).map(({ item }) => item);
-        if (!rows.length) return null;
-        const summaryText = document.getElementById('totalWages').textContent || 'Total Wages: ₹0';
-        const headers = ['Date', 'Name', 'Site', 'Worker Type', 'Status', 'Works', 'Pay'];
-        const tableRows = rows.map(w => [
+      const workerRows = getFilteredWorkers(currentRange).map(({ item }) => item);
+      const machineRows = machineLogs.filter(m => isWithinRange(m.date, currentRange));
+      const materialRows = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
+
+      const workerSection = {
+        heading: '1. Worker Summary',
+        summaryText: document.getElementById('totalWages').textContent || 'Total Wages: ₹0',
+        headers: ['Date', 'Name', 'Site', 'Worker Type', 'Status', 'Works', 'Pay'],
+        tableRows: workerRows.map(w => [
           w.date, w.name, w.site || '-', w.role, w.status, w.works || '-', `₹${w.pay}`
-        ]);
-        const plainText = [
-          `${APP_NAME} - ${companyName} (Workers PDF Report)`,
-          meta,
-          summaryText,
-          ...rows.map(w => `${w.date} | ${w.name} | ${w.site || '-'} | ${w.role} | ${w.status} | ${w.works || '-'} | ₹${w.pay}`)
-        ].join('\n');
+        ])
+      };
 
-        return {
-          title: 'Worker Summary PDF Report',
-          fileBase: `civilian-workers-${currentRange}-${todayStr}`,
-          companyName,
-          meta,
-          summaryText,
-          headers,
-          tableRows,
-          plainText
-        };
-      }
-
-      if (sectionKey === 'machinery') {
-        const rows = machineLogs.filter(m => isWithinRange(m.date, currentRange));
-        if (!rows.length) return null;
-        const summaryText = document.getElementById('totalMachine').textContent || 'Entries: 0 | Total Spare Amount: ₹0';
-        const headers = ['Date', 'Site Name', 'Vehicle Address', 'Type of Vehicle / Machine', 'Hour Basis', 'Trip Basis', 'Spare Amount'];
-        const tableRows = rows.map(m => [
+      const machineSection = {
+        heading: '2. Machinery Summary',
+        summaryText: document.getElementById('totalMachine').textContent || 'Entries: 0 | Total Spare Amount: ₹0',
+        headers: ['Date', 'Site Name', 'Vehicle Address', 'Type of Vehicle / Machine', 'Hour Basis', 'Trip Basis', 'Spare Amount'],
+        tableRows: machineRows.map(m => [
           m.date,
           m.site || '-',
           m.address || '-',
@@ -1329,155 +1492,172 @@
           m.hourBasis ?? m.hours ?? '-',
           m.tripBasis || '-',
           `₹${Number(m.spareAmount ?? m.fuel) || 0}`
-        ]);
-        const plainText = [
-          `${APP_NAME} - ${companyName} (Machinery PDF Report)`,
-          meta,
-          summaryText,
-          ...rows.map(m => `${m.date} | ${m.site || '-'} | ${m.address || '-'} | ${m.type || m.name || '-'} | Hrs: ${m.hourBasis ?? m.hours ?? '-'} | Trips: ${m.tripBasis || '-'} | Spare: ₹${Number(m.spareAmount ?? m.fuel) || 0}`)
-        ].join('\n');
+        ])
+      };
 
+      const materialSection = {
+        heading: '3. Materials Summary',
+        summaryText: document.getElementById('totalMaterials').textContent || 'Total Material Entries: 0',
+        headers: ['Date', 'Material', 'Qty', 'Came From', 'Placed At Site'],
+        tableRows: materialRows.map(mat => [
+          mat.date, mat.material, `${mat.qty} ${mat.unit}`, mat.source, mat.site
+        ])
+      };
+
+      if (sectionKey === 'workers') {
+        if (!workerRows.length) return null;
+        return {
+          title: 'Worker Summary PDF Report',
+          fileBase: `civilian-workers-${currentRange}-${todayStr}`,
+          companyName,
+          meta,
+          sections: [workerSection]
+        };
+      }
+
+      if (sectionKey === 'machinery') {
+        if (!machineRows.length) return null;
         return {
           title: 'Machinery Summary PDF Report',
           fileBase: `civilian-machinery-${currentRange}-${todayStr}`,
           companyName,
           meta,
-          summaryText,
-          headers,
-          tableRows,
-          plainText
+          sections: [machineSection]
         };
       }
 
-      const rows = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
-      if (!rows.length) return null;
-      const summaryText = document.getElementById('totalMaterials').textContent || 'Total Material Entries: 0';
-      const headers = ['Date', 'Material', 'Qty', 'Came From', 'Placed At Site'];
-      const tableRows = rows.map(mat => [
-        mat.date, mat.material, `${mat.qty} ${mat.unit}`, mat.source, mat.site
-      ]);
-      const plainText = [
-        `${APP_NAME} - ${companyName} (Materials PDF Report)`,
-        meta,
-        summaryText,
-        ...rows.map(mat => `${mat.date} | ${mat.material} | ${mat.qty} ${mat.unit} | From: ${mat.source} | At: ${mat.site}`)
-      ].join('\n');
+      if (sectionKey === 'materials') {
+        if (!materialRows.length) return null;
+        return {
+          title: 'Materials Summary PDF Report',
+          fileBase: `civilian-materials-${currentRange}-${todayStr}`,
+          companyName,
+          meta,
+          sections: [materialSection]
+        };
+      }
+
+      if (!workerRows.length && !machineRows.length && !materialRows.length) {
+        return null;
+      }
 
       return {
-        title: 'Materials Summary PDF Report',
-        fileBase: `civilian-materials-${currentRange}-${todayStr}`,
+        title: 'Complete Site Summary PDF Report',
+        fileBase: `civilian-full-report-${currentRange}-${todayStr}`,
         companyName,
         meta,
-        summaryText,
-        headers,
-        tableRows,
-        plainText
+        sections: [workerSection, machineSection, materialSection]
       };
     }
 
-    function buildPDFModelHtml(data) {
-      return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHtml(data.title)}</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; color: #111; }
-    h2 { margin: 0 0 4px; color: #007bff; }
-    .meta { font-size: 12px; color: #555; margin-bottom: 10px; }
-    .summary { font-size: 14px; font-weight: bold; margin: 10px 0 14px; padding: 8px 10px; background: #f4f6f9; border-left: 4px solid #007bff; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid #ccc; padding: 7px; text-align: left; }
-    th { background: #222; color: #fff; }
-    .print-bar { margin-bottom: 14px; }
-    .print-bar button { padding: 8px 14px; font-size: 14px; font-weight: bold; cursor: pointer; background: #007bff; color: #fff; border: none; border-radius: 5px; }
-    @media print { .print-bar { display: none; } body { padding: 0; } }
-  </style>
-</head>
-<body>
-  <div class="print-bar">
-    <button type="button" onclick="window.print()">Save as PDF / Print</button>
-  </div>
-  <h2>${escapeHtml(APP_NAME)} – ${escapeHtml(data.companyName)}</h2>
-  <h3 style="margin: 4px 0 6px;">${escapeHtml(data.title)}</h3>
-  <div class="meta">${escapeHtml(data.meta)}</div>
-  <div class="summary">${escapeHtml(data.summaryText)}</div>
-  <table>
-    <thead>
-      <tr>${data.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
-    </thead>
-    <tbody>
-      ${data.tableRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}
-    </tbody>
-  </table>
-  <script>
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        try { window.print(); } catch (e) {}
-      }, 250);
-    });
-  <\/script>
-</body>
-</html>`;
-    }
+    function openInAppPDFModal(sectionKey, data, statusNote) {
+      activePDFSectionKey = sectionKey;
+      document.getElementById('pdfModalTitle').textContent = data.title;
 
-    function downloadSectionPDF(sectionKey) {
-      const data = getSectionPDFData(sectionKey);
-      if (!data) return alert('No records in the selected period to download as PDF.');
+      const sectionsHtml = data.sections.map(sec => `
+        <h3 style="margin: 14px 0 4px; font-size: 15px; color: #111;">${escapeHtml(sec.heading)}</h3>
+        <div class="summary">${escapeHtml(sec.summaryText)}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>${sec.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${sec.tableRows.length
+                ? sec.tableRows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')
+                : `<tr><td colspan="${sec.headers.length}">No records found for this period.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `).join('');
 
-      const htmlDoc = buildPDFModelHtml(data);
-      const printWin = window.open('', '_blank');
-      if (printWin && printWin.document) {
-        printWin.document.open();
-        printWin.document.write(htmlDoc);
-        printWin.document.close();
-        return;
-      }
+      document.getElementById('pdfModalBody').innerHTML = `
+        ${statusNote ? `<div class="pdf-status-note">${escapeHtml(statusNote)}</div>` : ''}
+        <h2>${escapeHtml(APP_NAME)} – ${escapeHtml(data.companyName)}</h2>
+        <div class="meta">${escapeHtml(data.meta)}</div>
+        ${sectionsHtml}
+      `;
 
-      if (typeof Blob !== 'undefined' && URL && URL.createObjectURL) {
-        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${data.fileBase}.html`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      } else {
-        window.print();
-      }
-    }
-
-    async function shareSectionPDF(sectionKey) {
-      const data = getSectionPDFData(sectionKey);
-      if (!data) return alert('No records in the selected period to share as PDF.');
-
-      if (navigator.share) {
+      const overlay = document.getElementById('pdfModalOverlay');
+      if (overlay.classList.contains('hidden')) {
+        overlay.classList.remove('hidden');
         try {
-          if (typeof File !== 'undefined') {
-            const htmlDoc = buildPDFModelHtml(data);
-            const pdfReportFile = new File([htmlDoc], `${data.fileBase}.html`, { type: 'text/html' });
-            if (!navigator.canShare || navigator.canShare({ files: [pdfReportFile] })) {
-              await navigator.share({
-                title: data.title,
-                text: data.plainText,
-                files: [pdfReportFile]
-              });
-              return;
-            }
+          history.pushState({ pdfModalOpen: true }, '');
+        } catch (e) {}
+      }
+    }
+
+    function closePDFModal(skipHistoryBack = false) {
+      const overlay = document.getElementById('pdfModalOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      overlay.classList.add('hidden');
+      activePDFSectionKey = null;
+      if (!skipHistoryBack) {
+        try {
+          if (history.state && history.state.pdfModalOpen) {
+            history.back();
           }
+        } catch (e) {}
+      }
+    }
+
+    async function shareRealPDFFile(data) {
+      const pdfBytes = buildRealPDFUint8Array(data);
+      const pdfFileName = `${data.fileBase}.pdf`;
+      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+      if (navigator.share && typeof File !== 'undefined') {
+        const pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
+        if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({
             title: data.title,
-            text: data.plainText
+            files: [pdfFile]
           });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
+          return 'shared';
+        }
+      }
+      return 'unsupported';
+    }
+
+    async function downloadSectionPDF(sectionKey) {
+      const data = getSectionPDFData(sectionKey);
+      if (!data) return alert('No records in the selected period to generate PDF.');
+
+      let note = 'PDF Ready! Tap "Share / Save PDF File" above to save to Files / Drive or send on WhatsApp.';
+      try {
+        const res = await shareRealPDFFile(data);
+        if (res === 'shared') {
+          note = 'PDF file shared/saved! Tap "← Back to Reports" to return.';
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          note = 'PDF share cancelled. You can view your PDF report below or tap "Share / Save PDF File" anytime.';
         }
       }
 
-      downloadSectionPDF(sectionKey);
+      openInAppPDFModal(sectionKey, data, note);
+    }
+
+    async function shareSectionPDF(sectionKey) {
+      await downloadSectionPDF(sectionKey);
+    }
+
+    async function shareActiveModalPDF() {
+      if (!activePDFSectionKey) return;
+      const data = getSectionPDFData(activePDFSectionKey);
+      if (!data) return;
+
+      try {
+        const res = await shareRealPDFFile(data);
+        if (res === 'unsupported') {
+          alert('Direct file share is not supported on this device browser. Please take a screenshot or open https://lavanya0104.github.io/CIVILIAN/ in Chrome to save PDF.');
+        }
+      } catch (err) {
+        if (!err || err.name !== 'AbortError') {
+          alert('Unable to open share sheet on this WebView. Please open https://lavanya0104.github.io/CIVILIAN/ in Chrome.');
+        }
+      }
     }
   </script>
 </body>
