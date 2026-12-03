@@ -84,7 +84,6 @@
     .section-top button { width: auto; padding: 9px 14px; }
     @media (max-width: 520px) { .dashboard-grid { grid-template-columns: 1fr; } }
 
-    /* IN-APP PDF SHEET MODAL (PREVENTS LEAVING APP ON BACK BUTTON) */
     .pdf-modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999;
       display: flex; align-items: center; justify-content: center; padding: 12px;
@@ -214,7 +213,6 @@
           <button type="button" class="btn-mini-remove" onclick="removeSavedWorker()">Remove</button>
         </div>
 
-        <!-- MULTI-SELECT SAVED WORKERS FOR BATCH INDIVIDUAL ENTRIES -->
         <div id="multiWorkerSelectBox" class="multi-worker-box">
           <div class="multi-worker-head">
             <span id="multiWorkerCountLabel">Select 2 or more workers for same site &amp; work (0 selected)</span>
@@ -313,7 +311,6 @@
     <div id="reportsSection" class="section-page hidden">
       <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>4. Reports</h3></div>
       <div class="box">
-        <!-- COMMON TOP PDF CONTROLS FOR ALL 3 SECTIONS -->
         <div class="report-top-bar">
           <h3>Complete Report PDF (Workers + Machinery + Materials)</h3>
           <div class="pdf-btn-group">
@@ -348,13 +345,11 @@
           <button type="button" class="btn-secondary" onclick="clearWorkerFilters()">Clear Worker Filters</button>
         </div>
 
-        <!-- SITE-WISE BREAKDOWN CARDS -->
         <div id="siteBreakdownSection">
           <div style="font-size: 13px; font-weight: bold; color: #333; margin-top: 8px;">Site-Wise Summary (Selected Period)</div>
           <div id="siteBreakdownCards" class="breakdown-grid"></div>
         </div>
 
-        <!-- INDIVIDUAL WORKER MONTHLY / PERIOD SUMMARY CARD -->
         <div id="individualWorkerCard" class="individual-card hidden"></div>
 
         <p id="totalWages"><strong>Total Wages: ₹0</strong></p>
@@ -431,7 +426,7 @@
     </div>
   </div>
 
-  <!-- IN-APP PDF VIEWER MODAL (STAYS INSIDE APP — NEVER EXITS ON BACK) -->
+  <!-- IN-APP PDF VIEWER MODAL -->
   <div id="pdfModalOverlay" class="pdf-modal-overlay hidden">
     <div class="pdf-modal-card">
       <div class="pdf-modal-bar">
@@ -638,7 +633,6 @@
       openCompanySetup(false);
     }
 
-    // Handle Android Back Button inside PDF Modal without closing app
     window.addEventListener('popstate', function() {
       const overlay = document.getElementById('pdfModalOverlay');
       if (overlay && !overlay.classList.contains('hidden')) {
@@ -836,7 +830,6 @@
       renderSavedWorkerPickers();
     }
 
-    // --- WORKER CRUD (SINGLE EDIT + MULTI-WORKER INDIVIDUAL SAVE) ---
     function saveWorkerLog() {
       const date = document.getElementById('wDate').value;
       const rawNameInput = document.getElementById('wName').value.trim();
@@ -957,7 +950,6 @@
       filterData(currentRange);
     }
 
-    // --- MACHINERY CRUD ---
     function saveMachineLog() {
       const date = document.getElementById('mDate').value;
       const site = document.getElementById('mSite').value.trim();
@@ -1028,7 +1020,6 @@
       filterData(currentRange);
     }
 
-    // --- MATERIAL CRUD ---
     function saveMaterialLog() {
       const date = document.getElementById('matDate').value;
       const category = document.getElementById('matCategory').value;
@@ -1108,7 +1099,6 @@
       document.getElementById('matSite').value = '';
     }
 
-    // --- FILTERING & REPORTING ---
     function isWithinRange(dateStr, range) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -1342,7 +1332,6 @@
       document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
     }
 
-    // --- REAL BINARY .PDF GENERATOR (%PDF-1.4) + IN-APP MODAL VIEWER ---
     function sanitizePDFAscii(str) {
       return String(str ?? '')
         .replace(/₹/g, 'Rs.')
@@ -1401,7 +1390,6 @@
         }
       });
 
-      // Paginate lines (46 lines per A4 page)
       const linesPerPage = 46;
       const pages = [];
       for (let i = 0; i < lines.length; i += linesPerPage) {
@@ -1409,7 +1397,6 @@
       }
       if (!pages.length) pages.push(['No records']);
 
-      // Build PDF objects: 1=Catalog, 2=Pages, 3=Font, then pairs of (Page, ContentStream)
       const objects = [];
       const pageObjNums = [];
       let nextObjNum = 4;
@@ -1602,6 +1589,41 @@
       }
     }
 
+    function triggerDirectPDFDownload(data) {
+      const pdfBytes = buildRealPDFUint8Array(data);
+      const pdfFileName = `${data.fileBase}.pdf`;
+      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+
+      if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = pdfFileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        return true;
+      }
+      return false;
+    }
+
+    function buildShareSummaryText(data) {
+      const lines = [
+        `${APP_NAME} - ${data.companyName}`,
+        data.title,
+        data.meta
+      ];
+      data.sections.forEach(sec => {
+        lines.push('');
+        lines.push(`${sec.heading}: ${sec.summaryText}`);
+        sec.tableRows.forEach((row, idx) => {
+          lines.push(`${idx + 1}. ${row.join(' | ')}`);
+        });
+      });
+      return lines.join('\n');
+    }
+
     async function shareRealPDFFile(data) {
       const pdfBytes = buildRealPDFUint8Array(data);
       const pdfFileName = `${data.fileBase}.pdf`;
@@ -1614,25 +1636,48 @@
             title: data.title,
             files: [pdfFile]
           });
-          return 'shared';
+          return 'shared-file';
         }
       }
-      return 'unsupported';
+
+      const downloaded = triggerDirectPDFDownload(data);
+      const summaryText = buildShareSummaryText(data);
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: data.title,
+            text: summaryText
+          });
+          return 'shared-text-and-downloaded';
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+      }
+
+      return downloaded ? 'downloaded' : 'modal-ready';
     }
 
     async function downloadSectionPDF(sectionKey) {
       const data = getSectionPDFData(sectionKey);
       if (!data) return alert('No records in the selected period to generate PDF.');
 
-      let note = 'PDF Ready! Tap "Share / Save PDF File" above to save to Files / Drive or send on WhatsApp.';
+      let note = 'PDF report ready below. Tap "Share / Save PDF File" to download or share.';
       try {
         const res = await shareRealPDFFile(data);
-        if (res === 'shared') {
-          note = 'PDF file shared/saved! Tap "← Back to Reports" to return.';
+        if (res === 'shared-file') {
+          note = 'PDF file shared successfully! Tap "← Back to Reports" to return.';
+        } else if (res === 'downloaded' || res === 'shared-text-and-downloaded') {
+          note = `PDF file (${data.fileBase}.pdf) triggered for download! Check your Downloads folder.`;
+        } else if (res === 'cancelled') {
+          note = 'Share cancelled. You can view the report below or tap "Share / Save PDF File" again.';
         }
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          note = 'PDF share cancelled. You can view your PDF report below or tap "Share / Save PDF File" anytime.';
+          note = 'Share cancelled. You can view the report below or tap "Share / Save PDF File" again.';
+        } else {
+          triggerDirectPDFDownload(data);
+          note = `PDF file (${data.fileBase}.pdf) triggered for download! Check your Downloads folder.`;
         }
       }
 
@@ -1650,12 +1695,13 @@
 
       try {
         const res = await shareRealPDFFile(data);
-        if (res === 'unsupported') {
-          alert('Direct file share is not supported on this device browser. Please take a screenshot or open https://lavanya0104.github.io/CIVILIAN/ in Chrome to save PDF.');
+        if (res === 'downloaded') {
+          alert(`PDF file (${data.fileBase}.pdf) download started. Check your Downloads folder.`);
         }
       } catch (err) {
         if (!err || err.name !== 'AbortError') {
-          alert('Unable to open share sheet on this WebView. Please open https://lavanya0104.github.io/CIVILIAN/ in Chrome.');
+          triggerDirectPDFDownload(data);
+          alert(`PDF file (${data.fileBase}.pdf) download started. Check your Downloads folder.`);
         }
       }
     }
