@@ -1369,6 +1369,9 @@
     }
 
     function buildRealPDFUint8Array(data) {
+      const encoder = new TextEncoder();
+      const toBytes = (str) => encoder.encode(str);
+
       const lines = [];
       lines.push(`${APP_NAME} - ${data.companyName}`);
       lines.push(data.title);
@@ -1385,19 +1388,19 @@
         } else {
           sec.tableRows.forEach((row, rIdx) => {
             const rowJoined = sec.headers.map((h, i) => `${h}: ${row[i] ?? '-'}`).join(' | ');
-            wrapPDFLine(`${rIdx + 1}. ${rowJoined}`, 86).forEach(wLine => lines.push(wLine));
+            wrapPDFLine(`${rIdx + 1}. ${rowJoined}`, 84).forEach(wLine => lines.push(wLine));
           });
         }
       });
 
-      const linesPerPage = 46;
+      const linesPerPage = 45;
       const pages = [];
       for (let i = 0; i < lines.length; i += linesPerPage) {
         pages.push(lines.slice(i, i + linesPerPage));
       }
       if (!pages.length) pages.push(['No records']);
 
-      const objects = [];
+      const objChunks = [];
       const pageObjNums = [];
       let nextObjNum = 4;
 
@@ -1406,47 +1409,68 @@
         nextObjNum += 2;
       });
 
-      objects[1] = `1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`;
-      objects[2] = `2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`;
-      objects[3] = `3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n`;
+      objChunks[1] = toBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+      objChunks[2] = toBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`);
+      objChunks[3] = toBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`);
 
       pages.forEach((pageLines, idx) => {
         const pageObj = pageObjNums[idx];
         const contentObj = pageObj + 1;
-        let stream = 'BT\n/F1 10 Tf\n40 795 Td\n15 TL\n';
+        let streamStr = 'BT\n/F1 10 Tf\n40 795 Td\n15 TL\n';
         pageLines.forEach((line, lIdx) => {
           const escaped = escapePDFText(line);
           if (lIdx === 0) {
-            stream += `(${escaped}) Tj\n`;
+            streamStr += `(${escaped}) Tj\n`;
           } else {
-            stream += `T* (${escaped}) Tj\n`;
+            streamStr += `T* (${escaped}) Tj\n`;
           }
         });
-        stream += 'ET\n';
+        streamStr += 'ET\n';
 
-        objects[pageObj] = `${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`;
-        objects[contentObj] = `${contentObj} 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}endstream\nendobj\n`;
+        const streamBytes = toBytes(streamStr);
+        const headerBytes = toBytes(`${contentObj} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);
+        const footerBytes = toBytes(`endstream\nendobj\n`);
+
+        const combinedContent = new Uint8Array(headerBytes.length + streamBytes.length + footerBytes.length);
+        combinedContent.set(headerBytes, 0);
+        combinedContent.set(streamBytes, headerBytes.length);
+        combinedContent.set(footerBytes, headerBytes.length + streamBytes.length);
+
+        objChunks[pageObj] = toBytes(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
+        objChunks[contentObj] = combinedContent;
       });
 
-      let pdf = '%PDF-1.4\n';
+      const header = toBytes('%PDF-1.4\n');
+      const chunks = [header];
       const offsets = [0];
-      for (let i = 1; i < objects.length; i++) {
-        offsets[i] = pdf.length;
-        pdf += objects[i];
-      }
-      const xrefStart = pdf.length;
-      pdf += `xref\n0 ${objects.length}\n`;
-      pdf += '0000000000 65535 f \n';
-      for (let i = 1; i < objects.length; i++) {
-        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-      }
-      pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+      let currentOffset = header.length;
 
-      const bytes = new Uint8Array(pdf.length);
-      for (let i = 0; i < pdf.length; i++) {
-        bytes[i] = pdf.charCodeAt(i) & 0xff;
+      for (let i = 1; i < objChunks.length; i++) {
+        offsets[i] = currentOffset;
+        chunks.push(objChunks[i]);
+        currentOffset += objChunks[i].length;
       }
-      return bytes;
+
+      const xrefStart = currentOffset;
+      let xrefStr = `xref\n0 ${objChunks.length}\n`;
+      xrefStr += '0000000000 65535 f \n';
+      for (let i = 1; i < objChunks.length; i++) {
+        xrefStr += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      }
+      xrefStr += `trailer\n<< /Size ${objChunks.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+      const trailerBytes = toBytes(xrefStr);
+      chunks.push(trailerBytes);
+
+      const totalLength = currentOffset + trailerBytes.length;
+      const finalBytes = new Uint8Array(totalLength);
+      let pos = 0;
+      chunks.forEach(chunk => {
+        finalBytes.set(chunk, pos);
+        pos += chunk.length;
+      });
+
+      return finalBytes;
     }
 
     function getSectionPDFData(sectionKey) {
