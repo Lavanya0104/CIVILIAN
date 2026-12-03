@@ -25,8 +25,6 @@
     .btn-edit { background: #ffc107; color: #111; width: auto; padding: 6px 10px; font-size: 13px; margin: 2px; }
     .default-cred-hint { background: #f8f9fa; border: 1px dashed #adb5bd; border-radius: 6px; padding: 8px 10px; margin: 6px 0 8px; font-size: 13px; color: #333; text-align: center; }
     .default-cred-hint small { display: block; color: #6c757d; margin-top: 2px; font-size: 12px; }
-    .backup-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; }
-    .backup-bar button { width: auto; padding: 9px 14px; font-size: 14px; margin: 0; }
     .quick-pick-row { display: flex; gap: 8px; align-items: center; margin: 4px 0 6px; }
     .quick-pick-row select { margin: 0; font-size: 14px; padding: 10px; flex: 1; }
     .btn-mini-remove { width: auto; margin: 0; padding: 10px 12px; font-size: 13px; background: #dc3545; flex-shrink: 0; }
@@ -40,10 +38,6 @@
     .worker-chip { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 11px; border-radius: 20px; border: 1px solid #adb5bd; background: #fff; color: #212529; font-size: 13px; font-weight: normal; cursor: pointer; user-select: none; }
     .worker-chip input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
     .worker-chip.selected { background: #e7f1ff; border-color: #007bff; color: #004085; font-weight: bold; }
-    .paste-box, .report-preview-box { background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px; padding: 12px; margin: 12px 0 14px; }
-    .paste-box textarea, .report-preview-box textarea { min-height: 150px; font-size: 13px; font-family: monospace; background: #fff; }
-    .paste-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .paste-actions button { width: auto; padding: 9px 14px; font-size: 14px; margin: 0; }
     .tabs { display: flex; gap: 5px; }
     .tabs button { flex: 1; background: #6c757d; font-size: 14px; padding: 10px 5px; }
     .tabs button.active { background: #28a745; }
@@ -60,10 +54,6 @@
     .stat-card .meta { color: #555; margin-top: 4px; line-height: 1.4; }
     .individual-card { background: #fffdf5; border: 1px solid #ffe69c; border-left: 4px solid #ffc107; border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 14px; }
     .individual-card strong { font-size: 15px; color: #111; }
-    .tip-box { background: #eef6ff; border-left: 4px solid #007bff; padding: 12px 14px; border-radius: 6px; margin-bottom: 14px; font-size: 14px; color: #223; line-height: 1.45; }
-    .tip-box strong { display: block; margin-bottom: 4px; color: #0056b3; }
-    .tip-box ul { margin: 4px 0 0; padding-left: 18px; }
-    .tip-box li { margin-bottom: 3px; }
     .print-meta { display: none; color: #555; font-size: 13px; margin: 4px 0 12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
@@ -95,7 +85,7 @@
     @media print {
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
-      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .tip-box, .backup-bar, .paste-box, .report-preview-box, .no-print { display: none !important; }
+      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .no-print { display: none !important; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -179,7 +169,7 @@
         <button type="button" class="dashboard-card" onclick="showSection('workers')"><strong>1. Daily Worker Entry</strong><span>Add and manage daily worker attendance, works, site and wages</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('machinery')"><strong>2. Daily Machinery Entry</strong><span>Record site, vehicle address, type, hour/trip basis &amp; spare amount</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('materials')"><strong>3. Materials Entry</strong><span>Record material quantity, supplier and site placement</span></button>
-        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View day, week and month summaries, export CSV &amp; JSON backup</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View day, week and month summaries, download Excel &amp; print/PDF</span></button>
       </div>
     </div>
 
@@ -299,46 +289,8 @@
         <div class="report-top-bar">
           <h3 style="margin: 0;">4. Reports (Day / Week / Month)</h3>
           <div class="report-top-actions">
-            <button type="button" class="btn-print" onclick="openReportPreview()">Preview Report</button>
-            <button type="button" class="btn-export" onclick="copyReportPreviewText()">Copy Report</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareReportText()">Share Report</button>
+            <button type="button" class="btn-print" onclick="printOrSavePDF()">Print / Save PDF</button>
           </div>
-        </div>
-
-        <div id="reportPreviewBox" class="report-preview-box hidden">
-          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #222;">Formatted Report Preview (WebView Safe — Copy or Share Directly)</div>
-          <textarea id="reportPreviewTextarea" readonly></textarea>
-          <div class="paste-actions">
-            <button type="button" class="btn-export" onclick="copyReportPreviewText()">Copy Report Text</button>
-            <button type="button" class="btn-success" onclick="shareReportText()">Share Report</button>
-            <button type="button" class="btn-secondary" onclick="toggleReportPreview(false)">Close Preview</button>
-          </div>
-        </div>
-
-        <div class="backup-bar">
-          <button type="button" class="btn-export" onclick="exportJSONBackup()">Export Backup (.json)</button>
-          <button type="button" class="btn-success" onclick="triggerJSONImport()">Import Backup (.json)</button>
-          <button type="button" class="btn-secondary" onclick="togglePasteBackupBox()">Paste JSON Backup</button>
-          <input type="file" id="jsonBackupFileInput" accept="*/*" class="hidden" onchange="importJSONBackup(event)">
-          <span id="jsonBackupStatus" style="font-size: 13px; color: #28a745; font-weight: bold;"></span>
-        </div>
-
-        <div id="pasteBackupBox" class="paste-box hidden">
-          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #333;">Paste Backup JSON Text (WebView Fallback)</div>
-          <textarea id="pasteBackupTextarea" placeholder='Paste CIVILIAN JSON backup text here...'></textarea>
-          <div class="paste-actions">
-            <button type="button" class="btn-success" onclick="importJSONFromTextarea()">Restore Pasted JSON</button>
-            <button type="button" class="btn-secondary" onclick="togglePasteBackupBox(false)">Close</button>
-          </div>
-        </div>
-
-        <div id="reportMobileTip" class="tip-box">
-          <strong>Android WebView Report &amp; Backup Tip</strong>
-          <ul>
-            <li><b>Report Preview / Copy / Share:</b> Tap <b>Preview Report</b> to view the full report on screen, then tap <b>Copy Report</b> or <b>Share Report</b> (no missing download folder issues).</li>
-            <li><b>JSON Backup / Restore:</b> Tap <b>Export Backup (.json)</b> to share/copy backup data, or use <b>Paste JSON Backup</b> to restore safely without leaving the app.</li>
-            <li><b>Spreadsheet Export:</b> Tap <b>Download Workers / Machinery / Materials CSV</b> to copy/share tab-separated rows that paste straight into Excel or Google Sheets columns.</li>
-          </ul>
         </div>
 
         <p id="printReportMeta" class="print-meta"></p>
@@ -351,7 +303,7 @@
         <!-- WORKER SUMMARY -->
         <div class="section-head">
           <h4 style="margin: 0;">Worker Summary (Site-Wise &amp; Individual Worker)</h4>
-          <button type="button" class="btn-export" onclick="exportWorkersCSV()">Download Workers CSV</button>
+          <button type="button" class="btn-export" onclick="exportWorkersExcel()">Download Workers Excel</button>
         </div>
         <div class="worker-filters">
           <select id="workerSiteFilter" onchange="filterData(currentRange)">
@@ -395,7 +347,7 @@
         <!-- MACHINERY SUMMARY -->
         <div class="section-head">
           <h4 style="margin: 0;">Machinery Summary</h4>
-          <button type="button" class="btn-export" onclick="exportMachinesCSV()">Download Machinery CSV</button>
+          <button type="button" class="btn-export" onclick="exportMachinesExcel()">Download Machinery Excel</button>
         </div>
         <p id="totalMachine"><strong>Entries: 0 | Total Spare Amount: ₹0</strong></p>
         <div class="table-wrap">
@@ -419,7 +371,7 @@
         <!-- MATERIALS SUMMARY -->
         <div class="section-head">
           <h4 style="margin: 0;">Materials Summary</h4>
-          <button type="button" class="btn-export" onclick="exportMaterialsCSV()">Download Materials CSV</button>
+          <button type="button" class="btn-export" onclick="exportMaterialsExcel()">Download Materials Excel</button>
         </div>
         <p id="totalMaterials"><strong>Total Material Entries: 0</strong></p>
         <div class="table-wrap">
@@ -630,136 +582,6 @@
       showApp();
     } else if (!companyProfile) {
       openCompanySetup(false);
-    }
-
-    // --- WEBVIEW-SAFE SHARE / CLIPBOARD HELPER (NO DATA-URI DOWNLOAD PROMPT) ---
-    async function deliverContent(filename, content, mimeType, labelForUser, textOnly = false) {
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: filename,
-            text: content
-          });
-          return 'shared text';
-        } catch (err) {
-          if (err && err.name === 'AbortError') return 'aborted';
-        }
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(content);
-          alert(`${labelForUser} copied to clipboard. Paste into cell A1 in Excel or Google Sheets.`);
-          return 'copied';
-        } catch (err) {
-          // Continue to prompt fallback
-        }
-      }
-
-      prompt(`Copy this ${labelForUser}:`, content);
-      return 'prompted';
-    }
-
-    // --- JSON BACKUP & RESTORE ---
-    async function exportJSONBackup() {
-      const statusEl = document.getElementById('jsonBackupStatus');
-      const backupObj = {
-        app: APP_NAME,
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        companyProfile,
-        workerLogs,
-        machineLogs,
-        materialLogs,
-        savedSites,
-        savedWorkers
-      };
-      const jsonText = JSON.stringify(backupObj, null, 2);
-      const filename = `civilian-backup-${todayStr}.json`;
-
-      const result = await deliverContent(filename, jsonText, 'application/json;charset=utf-8', 'JSON Backup', false);
-      if (result !== 'aborted' && statusEl) {
-        statusEl.textContent = `Backup (${filename}) -> ${result}`;
-      }
-    }
-
-    function triggerJSONImport() {
-      const input = document.getElementById('jsonBackupFileInput');
-      if (input) {
-        input.value = '';
-        input.click();
-      }
-    }
-
-    function togglePasteBackupBox(forceState) {
-      const box = document.getElementById('pasteBackupBox');
-      if (!box) return;
-      const nextHidden = typeof forceState === 'boolean' ? !forceState : !box.classList.contains('hidden');
-      box.classList.toggle('hidden', nextHidden);
-    }
-
-    function applyParsedBackup(rawText) {
-      const statusEl = document.getElementById('jsonBackupStatus');
-      try {
-        const parsed = JSON.parse(String(rawText || '').trim());
-        if (!parsed || parsed.app !== APP_NAME || !Array.isArray(parsed.workerLogs)) {
-          throw new Error('Invalid CIVILIAN JSON backup');
-        }
-
-        if (!confirm('Import this JSON backup? Existing records on this device will be replaced with the backup data.')) {
-          return;
-        }
-
-        if (parsed.companyProfile && parsed.companyProfile.name) {
-          companyProfile = parsed.companyProfile;
-          localStorage.setItem('siteCompanyProfile', JSON.stringify(companyProfile));
-          applyCompanyBranding();
-        }
-
-        workerLogs = Array.isArray(parsed.workerLogs) ? parsed.workerLogs : [];
-        machineLogs = Array.isArray(parsed.machineLogs) ? parsed.machineLogs : [];
-        materialLogs = Array.isArray(parsed.materialLogs) ? parsed.materialLogs : [];
-        savedSites = Array.isArray(parsed.savedSites) ? parsed.savedSites : [];
-        savedWorkers = Array.isArray(parsed.savedWorkers) ? parsed.savedWorkers : [];
-
-        localStorage.setItem('workerLogs', JSON.stringify(workerLogs));
-        localStorage.setItem('machineLogs', JSON.stringify(machineLogs));
-        localStorage.setItem('materialLogs', JSON.stringify(materialLogs));
-        localStorage.setItem('civilianSavedSites', JSON.stringify(savedSites));
-        localStorage.setItem('civilianSavedWorkers', JSON.stringify(savedWorkers));
-
-        renderSavedWorkerPickers();
-        filterData(currentRange);
-        togglePasteBackupBox(false);
-
-        if (statusEl) {
-          statusEl.textContent = `Restored ${workerLogs.length} workers, ${machineLogs.length} machinery, ${materialLogs.length} materials`;
-        }
-        alert('JSON backup restored successfully!');
-      } catch (err) {
-        if (statusEl) statusEl.textContent = '';
-        alert('Invalid JSON backup data. Please check your backup text or file.');
-      }
-    }
-
-    function importJSONBackup(event) {
-      const file = event && event.target && event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        applyParsedBackup(e.target.result);
-      };
-      reader.readAsText(file);
-    }
-
-    function importJSONFromTextarea() {
-      const ta = document.getElementById('pasteBackupTextarea');
-      const text = ta ? ta.value : '';
-      if (!text.trim()) {
-        return alert('Paste your JSON backup text first.');
-      }
-      applyParsedBackup(text);
     }
 
     function toggleCustomRole() {
@@ -1455,147 +1277,73 @@
           </tr>`;
       });
       document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
-
-      if (!document.getElementById('reportPreviewBox').classList.contains('hidden')) {
-        refreshReportPreviewText();
-      }
     }
 
-    // --- IN-APP REPORT PREVIEW, COPY & SHARE (WEBVIEW SAFE) ---
-    function buildReportSummaryText() {
-      const companyName = (companyProfile && companyProfile.name) ? companyProfile.name : 'SITE MANAGER';
-      const meta = document.getElementById('printReportMeta').textContent || '';
-      const wagesLine = document.getElementById('totalWages').textContent || 'Total Wages: ₹0';
-      const machineLine = document.getElementById('totalMachine').textContent || 'Entries: 0 | Total Spare Amount: ₹0';
-      const matLine = document.getElementById('totalMaterials').textContent || 'Total Material Entries: 0';
-
-      const workers = getFilteredWorkers(currentRange).map(({ item }) => item);
-      const machines = machineLogs.filter(m => isWithinRange(m.date, currentRange));
-      const materials = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
-
-      const lines = [
-        `${APP_NAME} - ${companyName}`,
-        meta,
-        '----------------------------------------',
-        `WORKERS (${wagesLine})`,
-        ...(workers.length
-          ? workers.map(w => `• ${w.date} | ${w.name} | ${w.site || '-'} | ${w.role} | ${w.status} | ${w.works || '-'} | ₹${w.pay}`)
-          : ['No worker records'])
-      ];
-
-      const siteTotals = new Map();
-      workers.forEach(w => {
-        const s = (w.site || 'Unspecified Site').trim();
-        siteTotals.set(s, (siteTotals.get(s) || 0) + (Number(w.pay) || 0));
-      });
-      if (siteTotals.size) {
-        lines.push('Site-Wise Pay:');
-        siteTotals.forEach((amt, siteName) => lines.push(`  - ${siteName}: ₹${amt}`));
-      }
-
-      lines.push(
-        '----------------------------------------',
-        `MACHINERY (${machineLine})`,
-        ...(machines.length
-          ? machines.map(m => `• ${m.date} | ${m.site || '-'} | ${m.type || m.name || '-'} | Hrs: ${m.hourBasis ?? m.hours ?? '-'} | Trips: ${m.tripBasis || '-'} | Spare: ₹${Number(m.spareAmount ?? m.fuel) || 0}`)
-          : ['No machinery records']),
-        '----------------------------------------',
-        `MATERIALS (${matLine})`,
-        ...(materials.length
-          ? materials.map(mat => `• ${mat.date} | ${mat.material} | ${mat.qty} ${mat.unit} | From: ${mat.source} | At: ${mat.site}`)
-          : ['No material records'])
-      );
-
-      return lines.join('\n');
-    }
-
-    function refreshReportPreviewText() {
-      const ta = document.getElementById('reportPreviewTextarea');
-      if (ta) ta.value = buildReportSummaryText();
-    }
-
-    function toggleReportPreview(forceState) {
-      const box = document.getElementById('reportPreviewBox');
-      if (!box) return;
-      const nextHidden = typeof forceState === 'boolean' ? !forceState : !box.classList.contains('hidden');
-      box.classList.toggle('hidden', nextHidden);
-      if (!nextHidden) refreshReportPreviewText();
-    }
-
-    function openReportPreview() {
+    // --- PRINT / SAVE PDF ---
+    function printOrSavePDF() {
       filterData(currentRange);
-      toggleReportPreview(true);
-      document.getElementById('reportPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      window.print();
     }
 
-    async function copyReportPreviewText() {
-      filterData(currentRange);
-      const text = buildReportSummaryText();
-      refreshReportPreviewText();
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(text);
-          const statusEl = document.getElementById('jsonBackupStatus');
-          if (statusEl) statusEl.textContent = 'Report copied to clipboard';
-          alert('Report text copied to clipboard!');
-          return;
-        } catch (err) {
-          // Fallback to textarea select / prompt
-        }
-      }
-
-      const ta = document.getElementById('reportPreviewTextarea');
-      if (ta) {
-        document.getElementById('reportPreviewBox').classList.remove('hidden');
-        ta.focus();
-        ta.select();
-        try {
-          document.execCommand('copy');
-          alert('Report text copied!');
-          return;
-        } catch (err) {
-          // Ignore
-        }
-      }
-      prompt('Copy this report:', text);
-    }
-
-    async function shareReportText() {
-      filterData(currentRange);
-      const text = buildReportSummaryText();
-      refreshReportPreviewText();
-      const filename = `civilian-report-${currentRange}-${todayStr}.txt`;
-      const result = await deliverContent(filename, text, 'text/plain;charset=utf-8', 'Report', true);
-      const statusEl = document.getElementById('jsonBackupStatus');
-      if (result !== 'aborted' && statusEl) {
-        statusEl.textContent = `Report -> ${result}`;
-      }
-    }
-
-    // --- TAB-SEPARATED SPREADSHEET EXPORT (PASTES DIRECTLY INTO EXCEL / SHEETS COLUMNS) ---
-    async function downloadCSV(filename, rows) {
+    // --- DIRECT EXCEL (.XLS) DOWNLOAD ---
+    function downloadExcel(filename, rows) {
       if (!rows.length) return alert('No data in the selected period to export.');
-      const tsvContent = rows
-        .map(row => row.map(cell => String(cell ?? '').replace(/[\t\r\n]+/g, ' ').trim()).join('\t'))
-        .join('\n');
 
-      const result = await deliverContent(filename, tsvContent, 'text/tab-separated-values;charset=utf-8', 'Spreadsheet Data', true);
-      const statusEl = document.getElementById('jsonBackupStatus');
-      if (result !== 'aborted' && statusEl) {
-        statusEl.textContent = `Spreadsheet (${filename}) -> ${result}`;
+      const tableHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8">
+          <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+          <x:Name>Sheet1</x:Name>
+          <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+          </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+        </head>
+        <body>
+          <table border="1">
+            ${rows.map((row, rowIndex) => `
+              <tr>
+                ${row.map(cell => {
+                  const tag = rowIndex === 0 ? 'th' : 'td';
+                  return `<${tag}>${escapeHtml(cell ?? '')}</${tag}>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </table>
+        </body>
+        </html>
+      `.trim();
+
+      const mime = 'application/vnd.ms-excel;charset=utf-8';
+      const link = document.createElement('a');
+      if (typeof Blob !== 'undefined' && URL && URL.createObjectURL) {
+        const blob = new Blob(['\ufeff', tableHtml], { type: mime });
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } else {
+        link.href = 'data:' + mime + ',' + encodeURIComponent('\ufeff' + tableHtml);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
       }
     }
 
-    function exportWorkersCSV() {
+    function exportWorkersExcel() {
       const filtered = getFilteredWorkers(currentRange).map(({ item }) => item);
       const rows = [['Date', 'Name', 'Site', 'Worker Type', 'Status', 'Works', 'Pay (INR)']].concat(
         filtered.map(w => [w.date, w.name, w.site || '-', w.role, w.status, w.works || '-', w.pay])
       );
-      downloadCSV(`civilian-workers-${currentRange}-${todayStr}.csv`, rows);
+      downloadExcel(`civilian-workers-${currentRange}-${todayStr}.xls`, rows);
     }
 
-    function exportMachinesCSV() {
+    function exportMachinesExcel() {
       const filtered = machineLogs.filter(m => isWithinRange(m.date, currentRange));
       const rows = [['Date', 'Site Name', 'Vehicle Address', 'Type of Vehicle or Machine', 'Hour Basis', 'Trip Basis', 'Spare Amount (INR)']].concat(
         filtered.map(m => [
@@ -1608,15 +1356,15 @@
           m.spareAmount ?? m.fuel ?? 0
         ])
       );
-      downloadCSV(`civilian-machinery-${currentRange}-${todayStr}.csv`, rows);
+      downloadExcel(`civilian-machinery-${currentRange}-${todayStr}.xls`, rows);
     }
 
-    function exportMaterialsCSV() {
+    function exportMaterialsExcel() {
       const filtered = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
       const rows = [['Date', 'Material', 'Quantity', 'Unit', 'Came From', 'Placed At Site']].concat(
         filtered.map(mat => [mat.date, mat.material, mat.qty, mat.unit, mat.source, mat.site])
       );
-      downloadCSV(`civilian-materials-${currentRange}-${todayStr}.csv`, rows);
+      downloadExcel(`civilian-materials-${currentRange}-${todayStr}.xls`, rows);
     }
   </script>
 </body>
