@@ -38,6 +38,10 @@
     .worker-chip { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 11px; border-radius: 20px; border: 1px solid #adb5bd; background: #fff; color: #212529; font-size: 13px; font-weight: normal; cursor: pointer; user-select: none; }
     .worker-chip input[type="checkbox"] { width: auto; margin: 0; cursor: pointer; }
     .worker-chip.selected { background: #e7f1ff; border-color: #007bff; color: #004085; font-weight: bold; }
+    .print-sheet-box { background: #f8f9fa; border: 1px solid #ced4da; border-radius: 8px; padding: 12px; margin: 12px 0 14px; }
+    .print-sheet-box textarea { min-height: 170px; font-size: 13px; font-family: monospace; background: #fff; }
+    .print-sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .print-sheet-actions button { width: auto; padding: 9px 14px; font-size: 14px; margin: 0; }
     .tabs { display: flex; gap: 5px; }
     .tabs button { flex: 1; background: #6c757d; font-size: 14px; padding: 10px 5px; }
     .tabs button.active { background: #28a745; }
@@ -85,7 +89,7 @@
     @media print {
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
-      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .no-print { display: none !important; }
+      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .print-sheet-box, .no-print { display: none !important; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -290,6 +294,16 @@
           <h3 style="margin: 0;">4. Reports (Day / Week / Month)</h3>
           <div class="report-top-actions">
             <button type="button" class="btn-print" onclick="printOrSavePDF()">Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div id="printSheetBox" class="print-sheet-box hidden">
+          <div style="font-size: 13px; font-weight: bold; margin-bottom: 6px; color: #222;">Printable Report Sheet (WebView Safe)</div>
+          <textarea id="printSheetTextarea" readonly></textarea>
+          <div class="print-sheet-actions">
+            <button type="button" class="btn-export" onclick="copyPrintableReport()">Copy Report</button>
+            <button type="button" class="btn-success" onclick="sharePrintableReport()">Share / Print via App</button>
+            <button type="button" class="btn-secondary" onclick="togglePrintSheet(false)">Close</button>
           </div>
         </div>
 
@@ -1277,58 +1291,136 @@
           </tr>`;
       });
       document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
+
+      if (!document.getElementById('printSheetBox').classList.contains('hidden')) {
+        refreshPrintableReportText();
+      }
     }
 
-    // --- PRINT / SAVE PDF ---
+    // --- WEBVIEW-SAFE PRINT / REPORT VIEW ---
+    function buildPrintableReportText() {
+      const companyName = (companyProfile && companyProfile.name) ? companyProfile.name : 'SITE MANAGER';
+      const meta = document.getElementById('printReportMeta').textContent || '';
+      const wagesLine = document.getElementById('totalWages').textContent || 'Total Wages: ₹0';
+      const machineLine = document.getElementById('totalMachine').textContent || 'Entries: 0 | Total Spare Amount: ₹0';
+      const matLine = document.getElementById('totalMaterials').textContent || 'Total Material Entries: 0';
+
+      const workers = getFilteredWorkers(currentRange).map(({ item }) => item);
+      const machines = machineLogs.filter(m => isWithinRange(m.date, currentRange));
+      const materials = materialLogs.filter(mat => isWithinRange(mat.date, currentRange));
+
+      const lines = [
+        `${APP_NAME} - ${companyName}`,
+        meta,
+        '----------------------------------------',
+        `WORKERS (${wagesLine})`,
+        ...(workers.length
+          ? workers.map(w => `• ${w.date} | ${w.name} | ${w.site || '-'} | ${w.role} | ${w.status} | ${w.works || '-'} | ₹${w.pay}`)
+          : ['No worker records']),
+        '----------------------------------------',
+        `MACHINERY (${machineLine})`,
+        ...(machines.length
+          ? machines.map(m => `• ${m.date} | ${m.site || '-'} | ${m.type || m.name || '-'} | Hrs: ${m.hourBasis ?? m.hours ?? '-'} | Trips: ${m.tripBasis || '-'} | Spare: ₹${Number(m.spareAmount ?? m.fuel) || 0}`)
+          : ['No machinery records']),
+        '----------------------------------------',
+        `MATERIALS (${matLine})`,
+        ...(materials.length
+          ? materials.map(mat => `• ${mat.date} | ${mat.material} | ${mat.qty} ${mat.unit} | From: ${mat.source} | At: ${mat.site}`)
+          : ['No material records'])
+      ];
+
+      return lines.join('\n');
+    }
+
+    function refreshPrintableReportText() {
+      const ta = document.getElementById('printSheetTextarea');
+      if (ta) ta.value = buildPrintableReportText();
+    }
+
+    function togglePrintSheet(forceState) {
+      const box = document.getElementById('printSheetBox');
+      if (!box) return;
+      const nextHidden = typeof forceState === 'boolean' ? !forceState : !box.classList.contains('hidden');
+      box.classList.toggle('hidden', nextHidden);
+      if (!nextHidden) refreshPrintableReportText();
+    }
+
     function printOrSavePDF() {
       filterData(currentRange);
-      window.print();
+      togglePrintSheet(true);
+      document.getElementById('printSheetBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        if (typeof window.print === 'function') {
+          window.print();
+        }
+      } catch (e) {
+        // WebView ignores window.print(); sheet above stays visible
+      }
     }
 
-    // --- DIRECT EXCEL (.XLS) DOWNLOAD ---
+    async function copyPrintableReport() {
+      const text = buildPrintableReportText();
+      refreshPrintableReportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          alert('Report copied to clipboard!');
+          return;
+        } catch (e) {
+          // Fallback below
+        }
+      }
+      const ta = document.getElementById('printSheetTextarea');
+      if (ta) {
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          alert('Report copied!');
+          return;
+        } catch (e) {
+          // Ignore
+        }
+      }
+      prompt('Copy this report:', text);
+    }
+
+    async function sharePrintableReport() {
+      const text = buildPrintableReportText();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${APP_NAME} Report`, text });
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      copyPrintableReport();
+    }
+
+    // --- CLEAN CSV / SPREADSHEET DOWNLOAD (NO DAMAGED XLS HEADER ERROR) ---
     function downloadExcel(filename, rows) {
       if (!rows.length) return alert('No data in the selected period to export.');
 
-      const tableHtml = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office"
-              xmlns:x="urn:schemas-microsoft-com:office:excel"
-              xmlns="http://www.w3.org/TR/REC-html40">
-        <head>
-          <meta charset="UTF-8">
-          <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
-          <x:Name>Sheet1</x:Name>
-          <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
-          </x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
-        </head>
-        <body>
-          <table border="1">
-            ${rows.map((row, rowIndex) => `
-              <tr>
-                ${row.map(cell => {
-                  const tag = rowIndex === 0 ? 'th' : 'td';
-                  return `<${tag}>${escapeHtml(cell ?? '')}</${tag}>`;
-                }).join('')}
-              </tr>
-            `).join('')}
-          </table>
-        </body>
-        </html>
-      `.trim();
+      const csvContent = rows
+        .map(row => row.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\r\n');
 
-      const mime = 'application/vnd.ms-excel;charset=utf-8';
+      const safeFilename = filename.replace(/\.xls$/i, '.csv');
+      const mime = 'text/csv;charset=utf-8';
       const link = document.createElement('a');
       if (typeof Blob !== 'undefined' && URL && URL.createObjectURL) {
-        const blob = new Blob(['\ufeff', tableHtml], { type: mime });
+        const blob = new Blob(['\ufeff', csvContent], { type: mime });
         const url = URL.createObjectURL(blob);
         link.href = url;
-        link.download = filename;
+        link.download = safeFilename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
         setTimeout(() => URL.revokeObjectURL(url), 1500);
       } else {
-        link.href = 'data:' + mime + ',' + encodeURIComponent('\ufeff' + tableHtml);
-        link.download = filename;
+        link.href = 'data:' + mime + ',' + encodeURIComponent('\ufeff' + csvContent);
+        link.download = safeFilename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1340,7 +1432,7 @@
       const rows = [['Date', 'Name', 'Site', 'Worker Type', 'Status', 'Works', 'Pay (INR)']].concat(
         filtered.map(w => [w.date, w.name, w.site || '-', w.role, w.status, w.works || '-', w.pay])
       );
-      downloadExcel(`civilian-workers-${currentRange}-${todayStr}.xls`, rows);
+      downloadExcel(`civilian-workers-${currentRange}-${todayStr}.csv`, rows);
     }
 
     function exportMachinesExcel() {
@@ -1356,7 +1448,7 @@
           m.spareAmount ?? m.fuel ?? 0
         ])
       );
-      downloadExcel(`civilian-machinery-${currentRange}-${todayStr}.xls`, rows);
+      downloadExcel(`civilian-machinery-${currentRange}-${todayStr}.csv`, rows);
     }
 
     function exportMaterialsExcel() {
@@ -1364,7 +1456,7 @@
       const rows = [['Date', 'Material', 'Quantity', 'Unit', 'Came From', 'Placed At Site']].concat(
         filtered.map(mat => [mat.date, mat.material, mat.qty, mat.unit, mat.source, mat.site])
       );
-      downloadExcel(`civilian-materials-${currentRange}-${todayStr}.xls`, rows);
+      downloadExcel(`civilian-materials-${currentRange}-${todayStr}.csv`, rows);
     }
   </script>
 </body>
