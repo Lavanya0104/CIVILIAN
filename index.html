@@ -117,9 +117,6 @@
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
       .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .report-top-bar, .reliable-guide-banner, .pdf-modal-bar, .pdf-status-note, .no-print { display: none !important; }
-      .pdf-modal-overlay { position: static; background: none; padding: 0; display: block !important; }
-      .pdf-modal-card { max-height: none; box-shadow: none; border-radius: 0; }
-      .pdf-modal-body { overflow: visible; padding: 0; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -203,7 +200,7 @@
         <button type="button" class="dashboard-card" onclick="showSection('workers')"><strong>1. Daily Worker Entry</strong><span>Add and manage daily worker attendance, works, site and wages</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('machinery')"><strong>2. Daily Machinery Entry</strong><span>Record site, vehicle address, type, hour/trip basis &amp; spare amount</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('materials')"><strong>3. Materials Entry</strong><span>Record material quantity, supplier and site placement</span></button>
-        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View inside app, share to WhatsApp/apps, copy text or print/save PDF</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View inside app, share to WhatsApp, copy text or save .txt report</span></button>
       </div>
     </div>
 
@@ -323,12 +320,12 @@
           <h3>Complete Report (Workers + Machinery + Materials)</h3>
           <div class="pdf-btn-group">
             <button type="button" class="btn-print" onclick="openReportModal('all', 'modal')">View Full Report</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('all', 'share')">Share Full Report</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('all', 'whatsapp')">WhatsApp Full Report</button>
           </div>
         </div>
 
         <div class="reliable-guide-banner">
-          <b>Reliable In-App &amp; Share Mode:</b> Reports open directly inside CIVILIAN without external viewer damaged-file errors. Tap <b>Share</b> to send summary text to WhatsApp/apps, <b>Copy Text</b> to paste anywhere, or <b>Print / Save PDF</b> to save a clean PDF.
+          <b>Reliable In-App Mode:</b> Reports open cleanly inside CIVILIAN without damaged-file errors. Inside the report viewer, tap <b>WhatsApp</b> to send directly to WhatsApp, <b>Copy Text</b> to paste anywhere, or <b>Save .txt File</b> to save a complete text report.
         </div>
 
         <p id="printReportMeta" class="print-meta"></p>
@@ -342,8 +339,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Worker Summary (Site-Wise &amp; Individual Worker)</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="openReportModal('workers', 'modal')">View / Print</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('workers', 'share')">Share</button>
+            <button type="button" class="btn-print" onclick="openReportModal('workers', 'modal')">View Report</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('workers', 'whatsapp')">WhatsApp</button>
           </div>
         </div>
         <div class="worker-filters">
@@ -387,8 +384,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Machinery Summary</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="openReportModal('machinery', 'modal')">View / Print</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('machinery', 'share')">Share</button>
+            <button type="button" class="btn-print" onclick="openReportModal('machinery', 'modal')">View Report</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('machinery', 'whatsapp')">WhatsApp</button>
           </div>
         </div>
         <p id="totalMachine"><strong>Entries: 0 | Total Spare Amount: ₹0</strong></p>
@@ -414,8 +411,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Materials Summary</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="openReportModal('materials', 'modal')">View / Print</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('materials', 'share')">Share</button>
+            <button type="button" class="btn-print" onclick="openReportModal('materials', 'modal')">View Report</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="openReportModal('materials', 'whatsapp')">WhatsApp</button>
           </div>
         </div>
         <p id="totalMaterials"><strong>Total Material Entries: 0</strong></p>
@@ -444,9 +441,9 @@
       <div class="pdf-modal-bar">
         <strong id="pdfModalTitle">Report Preview</strong>
         <div class="pdf-modal-actions">
-          <button type="button" class="btn-success" onclick="shareActiveReportText()">Share (WhatsApp / Apps)</button>
+          <button type="button" class="btn-success" onclick="openWhatsAppReportShare()">WhatsApp</button>
           <button type="button" class="btn-export" onclick="copyActiveReportText()">Copy Text</button>
-          <button type="button" class="btn-print" onclick="printActiveReport()">Print / Save PDF</button>
+          <button type="button" class="btn-print" onclick="saveActiveReportTxtFile()">Save .txt File</button>
           <button type="button" class="btn-secondary" onclick="closePDFModal()">← Back</button>
         </div>
       </div>
@@ -1430,7 +1427,8 @@
           lines.push('No records found for this period.');
         } else {
           sec.tableRows.forEach((row, idx) => {
-            lines.push(`${idx + 1}. ${row.join(' | ')}`);
+            const labeledParts = sec.headers.map((h, i) => `${h}: ${row[i] ?? '-'}`);
+            lines.push(`${idx + 1}. ${labeledParts.join(' | ')}`);
           });
         }
       });
@@ -1491,25 +1489,37 @@
       }
     }
 
-    async function shareActiveReportText() {
+    function openWhatsAppReportShare() {
       if (!activeReportSectionKey) return;
       const data = getReportSectionData(activeReportSectionKey);
       if (!data) return;
       const shareText = buildFormattedReportText(data);
+      const waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
 
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: `${APP_NAME} - ${data.title}`,
-            text: shareText
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+      const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        window.location.href = waUrl;
       }
+    }
 
-      await copyActiveReportText();
+    function saveActiveReportTxtFile() {
+      if (!activeReportSectionKey) return;
+      const data = getReportSectionData(activeReportSectionKey);
+      if (!data) return;
+
+      const text = buildFormattedReportText(data);
+      const safeTitle = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const fileName = `civilian-${safeTitle}-${currentRange}-${todayStr}.txt`;
+      const dataUrl = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text);
+
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      alert(`Saved "${fileName}"! You can also tap "Copy Text" if your WebView blocks file downloads.`);
     }
 
     async function copyActiveReportText() {
@@ -1539,32 +1549,15 @@
       alert('Long-press the text box below to copy the report.');
     }
 
-    function printActiveReport() {
-      window.print();
-    }
-
     async function openReportModal(sectionKey, mode = 'modal') {
       const data = getReportSectionData(sectionKey);
       if (!data) return alert('No records in the selected period.');
 
-      let note = 'Viewing formatted report inside CIVILIAN. Tap Share for WhatsApp/apps, Copy Text, or Print / Save PDF.';
+      const note = 'Viewing report inside CIVILIAN. Tap WhatsApp to open WhatsApp directly, Copy Text to copy, or Save .txt File to save a text report.';
       openInAppReportModal(sectionKey, data, note);
 
-      if (mode === 'share') {
-        const shareText = buildFormattedReportText(data);
-        if (navigator.share) {
-          try {
-            await navigator.share({
-              title: `${APP_NAME} - ${data.title}`,
-              text: shareText
-            });
-            openInAppReportModal(sectionKey, data, 'Shared successfully! You can also Copy Text or Print / Save PDF below.');
-          } catch (err) {
-            if (!err || err.name !== 'AbortError') {
-              openInAppReportModal(sectionKey, data, 'Direct share sheet was unavailable—tap "Copy Text" or "Print / Save PDF" below.');
-            }
-          }
-        }
+      if (mode === 'whatsapp') {
+        openWhatsAppReportShare();
       }
     }
   </script>
