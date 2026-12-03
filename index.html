@@ -41,8 +41,9 @@
     .tabs { display: flex; gap: 5px; }
     .tabs button { flex: 1; background: #6c757d; font-size: 14px; padding: 10px 5px; }
     .tabs button.active { background: #28a745; }
-    .report-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+    .report-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #eef6ff; border: 1px solid #b8daff; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
     .report-top-bar h3 { margin: 0; font-size: 16px; color: #004085; }
+    .csv-guide-banner { background: #fff8e6; border: 1px solid #ffe08a; border-left: 4px solid #f0ad4e; color: #5c4400; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.45; }
     .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
     .pdf-btn-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pdf-btn-group button { margin: 0; }
@@ -106,12 +107,12 @@
     .pdf-modal-body .summary { font-size: 13px; font-weight: bold; margin: 8px 0 12px; padding: 8px 10px; background: #f4f6f9; border-left: 4px solid #007bff; }
     .pdf-modal-body table th { background: #222; color: #fff; font-size: 12px; }
     .pdf-modal-body table td { font-size: 12px; }
-    .pdf-status-note { font-size: 12px; color: #155724; background: #d4edda; padding: 6px 10px; border-radius: 5px; margin-bottom: 10px; }
+    .pdf-status-note { font-size: 12px; color: #155724; background: #d4edda; padding: 8px 10px; border-radius: 5px; margin-bottom: 10px; line-height: 1.4; }
 
     @media print {
       body { background: white; padding: 0; max-width: 100%; }
       .box { box-shadow: none; border: none; padding: 0; }
-      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .report-top-bar, .no-print { display: none !important; }
+      .header-actions, .section-top, .tabs, .worker-filters, .btn-export, .btn-print, .pdf-btn-group, .report-top-bar, .csv-guide-banner, .no-print { display: none !important; }
       .print-meta { display: block; }
       th { background: #222 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
@@ -195,7 +196,7 @@
         <button type="button" class="dashboard-card" onclick="showSection('workers')"><strong>1. Daily Worker Entry</strong><span>Add and manage daily worker attendance, works, site and wages</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('machinery')"><strong>2. Daily Machinery Entry</strong><span>Record site, vehicle address, type, hour/trip basis &amp; spare amount</span></button>
         <button type="button" class="dashboard-card" onclick="showSection('materials')"><strong>3. Materials Entry</strong><span>Record material quantity, supplier and site placement</span></button>
-        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View day, week and month summaries, download &amp; share PDF reports</span></button>
+        <button type="button" class="dashboard-card" onclick="showSection('reports')"><strong>4. Reports</strong><span>View day, week and month summaries, download &amp; share tabular CSV reports</span></button>
       </div>
     </div>
 
@@ -312,11 +313,15 @@
       <div class="section-top"><button type="button" class="btn-secondary" onclick="showSection('dashboard')">← Back</button><h3>4. Reports</h3></div>
       <div class="box">
         <div class="report-top-bar">
-          <h3>Complete Report PDF (Workers + Machinery + Materials)</h3>
+          <h3>Complete Report Export (Workers + Machinery + Materials)</h3>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="downloadSectionPDF('all')">Download Full PDF</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('all')">Share Full PDF</button>
+            <button type="button" class="btn-print" onclick="downloadSectionPDF('all')">Download Full CSV</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('all')">Share Full CSV</button>
           </div>
+        </div>
+
+        <div class="csv-guide-banner">
+          <b>How to open downloaded report files:</b> When opening the <code>.csv</code> file in <b>My Files / Downloads</b>, choose <b>Open with → CSV Reader</b> (do not use Adobe Acrobat / PDF edit apps for CSV files) so rows and columns display in tabular table format.
         </div>
 
         <p id="printReportMeta" class="print-meta"></p>
@@ -330,8 +335,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Worker Summary (Site-Wise &amp; Individual Worker)</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="downloadSectionPDF('workers')">Download PDF</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('workers')">Share PDF</button>
+            <button type="button" class="btn-print" onclick="downloadSectionPDF('workers')">Download CSV</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('workers')">Share CSV</button>
           </div>
         </div>
         <div class="worker-filters">
@@ -375,8 +380,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Machinery Summary</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="downloadSectionPDF('machinery')">Download PDF</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('machinery')">Share PDF</button>
+            <button type="button" class="btn-print" onclick="downloadSectionPDF('machinery')">Download CSV</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('machinery')">Share CSV</button>
           </div>
         </div>
         <p id="totalMachine"><strong>Entries: 0 | Total Spare Amount: ₹0</strong></p>
@@ -402,8 +407,8 @@
         <div class="section-head">
           <h4 style="margin: 0;">Materials Summary</h4>
           <div class="pdf-btn-group">
-            <button type="button" class="btn-print" onclick="downloadSectionPDF('materials')">Download PDF</button>
-            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('materials')">Share PDF</button>
+            <button type="button" class="btn-print" onclick="downloadSectionPDF('materials')">Download CSV</button>
+            <button type="button" class="btn-success" style="width:auto; padding:8px 14px; font-size:14px;" onclick="shareSectionPDF('materials')">Share CSV</button>
           </div>
         </div>
         <p id="totalMaterials"><strong>Total Material Entries: 0</strong></p>
@@ -426,13 +431,13 @@
     </div>
   </div>
 
-  <!-- IN-APP PDF VIEWER MODAL -->
+  <!-- IN-APP REPORT VIEWER MODAL -->
   <div id="pdfModalOverlay" class="pdf-modal-overlay hidden">
     <div class="pdf-modal-card">
       <div class="pdf-modal-bar">
-        <strong id="pdfModalTitle">PDF Report Preview</strong>
+        <strong id="pdfModalTitle">Report Preview</strong>
         <div class="pdf-modal-actions">
-          <button type="button" class="btn-success" onclick="shareActiveModalPDF()">Share / Save PDF File</button>
+          <button type="button" class="btn-success" onclick="shareActiveModalPDF()">Share / Save CSV File</button>
           <button type="button" class="btn-secondary" onclick="closePDFModal()">← Back to Reports</button>
         </div>
       </div>
@@ -1332,145 +1337,31 @@
       document.getElementById('totalMaterials').innerHTML = `<strong>Total Material Entries: ${matCount}</strong>`;
     }
 
-    function sanitizePDFAscii(str) {
-      return String(str ?? '')
-        .replace(/₹/g, 'Rs.')
-        .replace(/–|—/g, '-')
-        .replace(/[^\x20-\x7E]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
+    function toCSVCell(val) {
+      const str = String(val ?? '').replace(/\r?\n/g, ' ').trim();
+      return `"${str.replace(/"/g, '""')}"`;
     }
 
-    function escapePDFText(str) {
-      return sanitizePDFAscii(str)
-        .replace(/\\/g, '\\\\')
-        .replace(/\(/g, '\\(')
-        .replace(/\)/g, '\\)');
-    }
-
-    function wrapPDFLine(text, maxChars) {
-      const clean = sanitizePDFAscii(text);
-      if (!clean) return [''];
-      const words = clean.split(' ');
-      const out = [];
-      let current = '';
-      words.forEach(word => {
-        if (!current) {
-          current = word.slice(0, maxChars);
-        } else if ((current + ' ' + word).length <= maxChars) {
-          current += ' ' + word;
-        } else {
-          out.push(current);
-          current = word.slice(0, maxChars);
-        }
-      });
-      if (current) out.push(current);
-      return out;
-    }
-
-    function buildRealPDFUint8Array(data) {
-      const encoder = new TextEncoder();
-      const toBytes = (str) => encoder.encode(str);
-
+    function buildTabularCSVString(data) {
       const lines = [];
-      lines.push(`${APP_NAME} - ${data.companyName}`);
-      lines.push(data.title);
-      lines.push(data.meta);
-      lines.push('====================================================================');
+      lines.push([toCSVCell('Report'), toCSVCell(`${APP_NAME} - ${data.companyName}`), toCSVCell(data.title)].join(','));
+      lines.push([toCSVCell('Period / Info'), toCSVCell(data.meta)].join(','));
+      lines.push([toCSVCell('Open With Guide'), toCSVCell('Open this .csv file with CSV Reader (not Acrobat/PDF app) for tabular columns.')].join(','));
 
       data.sections.forEach(sec => {
         lines.push('');
-        lines.push(sec.heading.toUpperCase());
-        lines.push(sec.summaryText);
-        lines.push('--------------------------------------------------------------------');
+        lines.push([toCSVCell(sec.heading), toCSVCell(sec.summaryText)].join(','));
+        lines.push(sec.headers.map(h => toCSVCell(h)).join(','));
         if (!sec.tableRows.length) {
-          lines.push('No records found for this period.');
+          lines.push([toCSVCell('No records found for this period.')].join(','));
         } else {
-          sec.tableRows.forEach((row, rIdx) => {
-            const rowJoined = sec.headers.map((h, i) => `${h}: ${row[i] ?? '-'}`).join(' | ');
-            wrapPDFLine(`${rIdx + 1}. ${rowJoined}`, 84).forEach(wLine => lines.push(wLine));
+          sec.tableRows.forEach(row => {
+            lines.push(sec.headers.map((_, i) => toCSVCell(row[i] ?? '-')).join(','));
           });
         }
       });
 
-      const linesPerPage = 45;
-      const pages = [];
-      for (let i = 0; i < lines.length; i += linesPerPage) {
-        pages.push(lines.slice(i, i + linesPerPage));
-      }
-      if (!pages.length) pages.push(['No records']);
-
-      const objChunks = [];
-      const pageObjNums = [];
-      let nextObjNum = 4;
-
-      pages.forEach(() => {
-        pageObjNums.push(nextObjNum);
-        nextObjNum += 2;
-      });
-
-      objChunks[1] = toBytes(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
-      objChunks[2] = toBytes(`2 0 obj\n<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>\nendobj\n`);
-      objChunks[3] = toBytes(`3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n`);
-
-      pages.forEach((pageLines, idx) => {
-        const pageObj = pageObjNums[idx];
-        const contentObj = pageObj + 1;
-        let streamStr = 'BT\n/F1 10 Tf\n40 795 Td\n15 TL\n';
-        pageLines.forEach((line, lIdx) => {
-          const escaped = escapePDFText(line);
-          if (lIdx === 0) {
-            streamStr += `(${escaped}) Tj\n`;
-          } else {
-            streamStr += `T* (${escaped}) Tj\n`;
-          }
-        });
-        streamStr += 'ET\n';
-
-        const streamBytes = toBytes(streamStr);
-        const headerBytes = toBytes(`${contentObj} 0 obj\n<< /Length ${streamBytes.length} >>\nstream\n`);
-        const footerBytes = toBytes(`endstream\nendobj\n`);
-
-        const combinedContent = new Uint8Array(headerBytes.length + streamBytes.length + footerBytes.length);
-        combinedContent.set(headerBytes, 0);
-        combinedContent.set(streamBytes, headerBytes.length);
-        combinedContent.set(footerBytes, headerBytes.length + streamBytes.length);
-
-        objChunks[pageObj] = toBytes(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObj} 0 R >>\nendobj\n`);
-        objChunks[contentObj] = combinedContent;
-      });
-
-      const header = toBytes('%PDF-1.4\n');
-      const chunks = [header];
-      const offsets = [0];
-      let currentOffset = header.length;
-
-      for (let i = 1; i < objChunks.length; i++) {
-        offsets[i] = currentOffset;
-        chunks.push(objChunks[i]);
-        currentOffset += objChunks[i].length;
-      }
-
-      const xrefStart = currentOffset;
-      let xrefStr = `xref\n0 ${objChunks.length}\n`;
-      xrefStr += '0000000000 65535 f \n';
-      for (let i = 1; i < objChunks.length; i++) {
-        xrefStr += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
-      }
-      xrefStr += `trailer\n<< /Size ${objChunks.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
-      const trailerBytes = toBytes(xrefStr);
-      chunks.push(trailerBytes);
-
-      const totalLength = currentOffset + trailerBytes.length;
-      const finalBytes = new Uint8Array(totalLength);
-      let pos = 0;
-      chunks.forEach(chunk => {
-        finalBytes.set(chunk, pos);
-        pos += chunk.length;
-      });
-
-      return finalBytes;
+      return '\uFEFF' + lines.join('\r\n');
     }
 
     function getSectionPDFData(sectionKey) {
@@ -1518,7 +1409,7 @@
       if (sectionKey === 'workers') {
         if (!workerRows.length) return null;
         return {
-          title: 'Worker Summary PDF Report',
+          title: 'Worker Summary Tabular CSV Report',
           fileBase: `civilian-workers-${currentRange}-${todayStr}`,
           companyName,
           meta,
@@ -1529,7 +1420,7 @@
       if (sectionKey === 'machinery') {
         if (!machineRows.length) return null;
         return {
-          title: 'Machinery Summary PDF Report',
+          title: 'Machinery Summary Tabular CSV Report',
           fileBase: `civilian-machinery-${currentRange}-${todayStr}`,
           companyName,
           meta,
@@ -1540,7 +1431,7 @@
       if (sectionKey === 'materials') {
         if (!materialRows.length) return null;
         return {
-          title: 'Materials Summary PDF Report',
+          title: 'Materials Summary Tabular CSV Report',
           fileBase: `civilian-materials-${currentRange}-${todayStr}`,
           companyName,
           meta,
@@ -1553,7 +1444,7 @@
       }
 
       return {
-        title: 'Complete Site Summary PDF Report',
+        title: 'Complete Site Summary Tabular CSV Report',
         fileBase: `civilian-full-report-${currentRange}-${todayStr}`,
         companyName,
         meta,
@@ -1613,16 +1504,16 @@
       }
     }
 
-    function triggerDirectPDFDownload(data) {
-      const pdfBytes = buildRealPDFUint8Array(data);
-      const pdfFileName = `${data.fileBase}.pdf`;
-      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+    function triggerDirectTabularCSVDownload(data) {
+      const csvString = buildTabularCSVString(data);
+      const csvFileName = `${data.fileBase}.csv`;
+      const csvBlob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
 
       if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
-        const url = URL.createObjectURL(pdfBlob);
+        const url = URL.createObjectURL(csvBlob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = pdfFileName;
+        link.download = csvFileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -1636,7 +1527,8 @@
       const lines = [
         `${APP_NAME} - ${data.companyName}`,
         data.title,
-        data.meta
+        data.meta,
+        'Open downloaded .csv file with "CSV Reader" (not Acrobat/PDF app) for tabular columns.'
       ];
       data.sections.forEach(sec => {
         lines.push('');
@@ -1649,22 +1541,22 @@
     }
 
     async function shareRealPDFFile(data) {
-      const pdfBytes = buildRealPDFUint8Array(data);
-      const pdfFileName = `${data.fileBase}.pdf`;
-      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+      const csvString = buildTabularCSVString(data);
+      const csvFileName = `${data.fileBase}.csv`;
+      const csvBlob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
 
       if (navigator.share && typeof File !== 'undefined') {
-        const pdfFile = new File([pdfBlob], pdfFileName, { type: 'application/pdf' });
-        if (!navigator.canShare || navigator.canShare({ files: [pdfFile] })) {
+        const csvFile = new File([csvBlob], csvFileName, { type: 'text/csv' });
+        if (!navigator.canShare || navigator.canShare({ files: [csvFile] })) {
           await navigator.share({
             title: data.title,
-            files: [pdfFile]
+            files: [csvFile]
           });
           return 'shared-file';
         }
       }
 
-      const downloaded = triggerDirectPDFDownload(data);
+      const downloaded = triggerDirectTabularCSVDownload(data);
       const summaryText = buildShareSummaryText(data);
 
       if (navigator.share) {
@@ -1684,24 +1576,25 @@
 
     async function downloadSectionPDF(sectionKey) {
       const data = getSectionPDFData(sectionKey);
-      if (!data) return alert('No records in the selected period to generate PDF.');
+      if (!data) return alert('No records in the selected period to export.');
 
-      let note = 'PDF report ready below. Tap "Share / Save PDF File" to download or share.';
+      const openerGuide = 'When opening in My Files, choose "Open with → CSV Reader" (not Acrobat/PDF app) for tabular columns.';
+      let note = `Tabular CSV report ready. ${openerGuide}`;
       try {
         const res = await shareRealPDFFile(data);
         if (res === 'shared-file') {
-          note = 'PDF file shared successfully! Tap "← Back to Reports" to return.';
+          note = `Report shared! ${openerGuide}`;
         } else if (res === 'downloaded' || res === 'shared-text-and-downloaded') {
-          note = `PDF file (${data.fileBase}.pdf) triggered for download! Check your Downloads folder.`;
+          note = `Downloaded ${data.fileBase}.csv! ${openerGuide}`;
         } else if (res === 'cancelled') {
-          note = 'Share cancelled. You can view the report below or tap "Share / Save PDF File" again.';
+          note = `Share cancelled. ${openerGuide}`;
         }
       } catch (err) {
         if (err && err.name === 'AbortError') {
-          note = 'Share cancelled. You can view the report below or tap "Share / Save PDF File" again.';
+          note = `Share cancelled. ${openerGuide}`;
         } else {
-          triggerDirectPDFDownload(data);
-          note = `PDF file (${data.fileBase}.pdf) triggered for download! Check your Downloads folder.`;
+          triggerDirectTabularCSVDownload(data);
+          note = `Downloaded ${data.fileBase}.csv! ${openerGuide}`;
         }
       }
 
@@ -1720,12 +1613,12 @@
       try {
         const res = await shareRealPDFFile(data);
         if (res === 'downloaded') {
-          alert(`PDF file (${data.fileBase}.pdf) download started. Check your Downloads folder.`);
+          alert(`Downloaded ${data.fileBase}.csv. Open with "CSV Reader" (not Acrobat/PDF app) for tabular columns.`);
         }
       } catch (err) {
         if (!err || err.name !== 'AbortError') {
-          triggerDirectPDFDownload(data);
-          alert(`PDF file (${data.fileBase}.pdf) download started. Check your Downloads folder.`);
+          triggerDirectTabularCSVDownload(data);
+          alert(`Downloaded ${data.fileBase}.csv. Open with "CSV Reader" (not Acrobat/PDF app) for tabular columns.`);
         }
       }
     }
